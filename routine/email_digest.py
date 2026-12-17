@@ -224,8 +224,32 @@ def _latest_manifest(settings: Settings) -> Path | None:
     return files[-1] if files else None
 
 
+STATE_FILE = "email-state.json"
+
+
+def _load_state(settings: Settings) -> dict:
+    path = settings.data_dir / STATE_FILE
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text())
+        return data if isinstance(data, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _record_sent(settings: Settings, week: str, recipients: list[str]) -> None:
+    state = _load_state(settings)
+    state[week] = {
+        "sent_at": datetime.now(timezone.utc).isoformat(),
+        "recipients": recipients,
+    }
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    (settings.data_dir / STATE_FILE).write_text(json.dumps(state, indent=2))
+
+
 def run(settings: Settings, log, manifest_path: Path | None = None,
-        send: bool = False, dry_run: bool = False) -> int:
+        send: bool = False, dry_run: bool = False, force: bool = False) -> int:
     path = manifest_path or _latest_manifest(settings)
     if path is None:
         log.error("No rendered manifest in %s — run routine.render first", settings.data_dir)
@@ -240,6 +264,13 @@ def run(settings: Settings, log, manifest_path: Path | None = None,
     if not entries:
         log.error("Manifest %s has no rendered reports", path)
         return 1
+
+    if send and not dry_run and not force:
+        state = _load_state(settings)
+        if week in state:
+            log.warning("digest for week %s was already sent at %s — skipping (use --force to resend)",
+                        week, state[week].get("sent_at"))
+            return 0
 
     # We need the source reports for teases (intro/dek).
     reports_path = settings.data_dir / f"reports-{week}.json"
@@ -290,6 +321,7 @@ def run(settings: Settings, log, manifest_path: Path | None = None,
         except Exception as exc:  # noqa: BLE001
             log.error("send failed: %s", exc)
             return 1
+        _record_sent(settings, week, settings.recipients)
     else:
         log.info("dry run — not sending (pass --send to deliver)")
 
@@ -301,11 +333,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--file", type=Path, default=None, help="rendered manifest JSON")
     parser.add_argument("--dry-run", action="store_true", help="write previews only (default)")
     parser.add_argument("--send", action="store_true", help="actually deliver via SMTP")
+    parser.add_argument("--force", action="store_true", help="resend even if already sent this week")
     args = parser.parse_args(argv)
 
     settings = load_settings()
     log = setup_logging(settings.logs_dir)
-    return run(settings, log, args.file, send=args.send, dry_run=args.dry_run)
+    return run(settings, log, args.file, send=args.send, dry_run=args.dry_run, force=args.force)
 
 
 if __name__ == "__main__":
