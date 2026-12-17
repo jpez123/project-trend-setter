@@ -5,6 +5,7 @@ description = "Weekly AI trend reports for fullstack engineers, written with per
 requires-python = ">=3.11"
 dependencies = [
     "hermes-agent==0.19.0",
+    "ddgs>=9.16.1",
 ]
 
 [tool.uv]

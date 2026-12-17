@@ -20,6 +20,25 @@ artifacts_dir = "artifacts"
 data_dir = "data"
 logs_dir = "logs"
 
+[research]
+# Broad queries the research pass runs each week. The picker narrows these down later.
+queries = [
+  "new AI coding tool release this week",
+  "AI developer workflow open source release",
+  "AI agent framework update for developers",
+  "new AI CLI coding assistant announcement",
+]
+
+# How many search hits to keep per query before dedupe.
+results_per_query = 8
+
+# ddgs engines to try, in order. Hermes' own web tool uses the same provider.
+backends = ["yahoo", "brave", "bing"]
+
+# Manual overrides: injected straight into the candidate pool each week.
+manual_urls = []
+manual_topics = []
+
 [email]
 # Recipient address(es). Keep secrets out of this file — they live in .env.
 recipients = ["you@example.com"]

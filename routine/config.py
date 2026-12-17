@@ -36,6 +36,11 @@ class Settings:
     recipients: list[str]
     sender: str
     artifacts_base_url: str
+    research_queries: list[str]
+    research_results_per_query: int
+    research_backends: list[str]
+    research_manual_urls: list[str]
+    research_manual_topics: list[str]
 
 
 def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
@@ -46,6 +51,7 @@ def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
     routine = raw.get("routine", {})
     paths = raw.get("paths", {})
     email = raw.get("email", {})
+    research = raw.get("research", {})
 
     return Settings(
         provider=routine.get("provider", "openai"),
@@ -60,4 +66,9 @@ def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
         recipients=list(email.get("recipients", [])),
         sender=email.get("sender", "trendsetter@example.com"),
         artifacts_base_url=email.get("artifacts_base_url", ""),
+        research_queries=list(research.get("queries", [])),
+        research_results_per_query=int(research.get("results_per_query", 8)),
+        research_backends=list(research.get("backends", ["yahoo", "brave", "bing"])),
+        research_manual_urls=list(research.get("manual_urls", [])),
+        research_manual_topics=list(research.get("manual_topics", [])),
     )
