@@ -75,6 +75,21 @@ def publish(settings: Settings, log, push: bool = True) -> str | None:
                 shutil.copy2(child, dest)
         (tmp / ".nojekyll").write_text("")  # bypass Jekyll processing
 
+        # Root landing page: redirect to the newest week's index (weeks sort by date).
+        week_dirs = sorted(
+            d.name for d in artifacts_dir.iterdir()
+            if d.is_dir() and (d / "index.html").exists()
+        )
+        if week_dirs:
+            latest = week_dirs[-1]
+            (tmp / "index.html").write_text(
+                "<!doctype html>\n<html><head><meta charset=\"utf-8\">\n"
+                f"<meta http-equiv=\"refresh\" content=\"0; url={latest}/index.html\">\n"
+                f"<title>Trend Setter</title></head>\n"
+                f"<body><p>Latest week: <a href=\"{latest}/index.html\">{latest}</a></p></body></html>\n"
+            )
+            log.info("root index redirects to %s/index.html", latest)
+
         _git("add", "-A", cwd=tmp, log=log)
         status = _git("status", "--porcelain", cwd=tmp, log=log).stdout.strip()
         if not status:
