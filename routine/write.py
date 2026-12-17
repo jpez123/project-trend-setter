@@ -21,6 +21,17 @@ from routine.config import Settings, load_settings
 from routine.hermes_client import HermesError, ask
 from routine.logging_setup import setup_logging
 
+BANNED_PHRASES = [
+    r"in today'?s", r"game[- ]?chang", r"\bdelve", r"\blandscape", r"\bleverage",
+    r"\brobust\b", r"\bseamless", r"\bunlock", r"\bsupercharge", r"cutting[- ]edge",
+    r"\brevolutioniz", r"\bharness\b", r"it'?s not just", r"here'?s the thing",
+    r"the bottom line", r"let'?s dive", r"at the end of the day",
+    r"this changes everything", r"the future of .{0,30} is here", r"\belevate\b",
+    r"navigate the", r"in conclusion", r"\bultimately,",
+]
+BANNED_RE = re.compile("|".join(BANNED_PHRASES), re.I)
+MAX_EM_DASHES = 4
+
 WORDS_PER_MINUTE = 200
 MIN_WORDS = 400      # ~2 minutes
 MAX_WORDS = 1000     # ~5 minutes
@@ -28,16 +39,18 @@ MAX_WORDS = 1000     # ~5 minutes
 # Voice samples — deliberately about unrelated dev topics so they teach style,
 # not subject matter.
 VOICE_SAMPLES = """Example A:
-Headline: Your Linter Is Now a Landlord
-Dek: Everyone wanted stricter checks. Nobody asked what happens when the checks start editing the lease.
-Intro: Remember when a linter just nagged you about trailing whitespace and you could ignore it until Friday? Those days are gone. The new generation doesn't just flag problems — it rewrites the whole neighborhood while you're out for coffee, and honestly, half of us are thrilled and the other half are refreshing git reflog in a cold sweat.
-Body: Here's the thing nobody mentions at the conference talk: rules that fix themselves are great right up until they fix something you didn't sign off on. The teams getting real mileage out of this are the ones treating the config file like a contract, not a suggestion box.
+Headline: The Database Is Faster Than Your Excuses, And It's Tired Of Being Blamed
+Dek: We finally measured the thing everyone calls "the bottleneck." Reader, it was us.
+Intro: Every team has one sacred scapegoat, and for most of us it's the database. It's slow. It's always slow. It's been slow since the incident nobody wants to talk about. So we pulled the query log, sat down, and had a long, quiet look at what actually happens on a Tuesday afternoon.
+Body: Reader, it was a 400-line N+1 query from 2023, still wearing its original comment: // TODO: optimize later. Later never came. The database, for its part, has been sitting there doing exactly what it was told.
+Body: You don't need to delete your ORM in a dramatic ceremony at standup. Open the query log, find the single worst offender, fix that one, go home. Your DBA will still be mad, just about different things.
 
 Example B:
-Headline: The Database Is Faster Than Your Excuses
-Dek: We benchmarked the thing you keep calling slow, and friend, it is not the thing.
-Intro: Every engineering team has that one sacred scapegoat — the database that's "always the bottleneck", the cache that "just needs more RAM". So we finally measured it, and the results are equal parts satisfying and deeply humiliating. Turns out the slow part was the 400-line N+1 query you wrote in 2023 and never thought about again.
-Body: Nobody's ordering you to delete your ORM layer in dramatic fashion at standup. But there's a boring middle ground between "database bad" and "micro-optimize everything": look at the query log, pick the worst offender, and fix that one. It takes an afternoon and a little humility."""
+Headline: Report: Linter Now Fixes Code Without Asking, Coworkers Unsettled
+Dek: The checks have stopped checking and started editing. Nobody remembers voting for this.
+Intro: A linter used to be a friendly nag. A little underline, a little prod, easily ignored until Friday. Now it rewrites the whole file while you're getting coffee and dares you to be grateful.
+Body: The part the conference talk skips: code that fixes itself is great right up until it fixes something nobody approved. Teams not currently yelling at git reflog treat the config like a contract. The rest of us treat it like vibes. Guess which team still has a reliable main branch.
+"""
 
 
 # --------------------------------------------------------------------------- #
@@ -61,6 +74,14 @@ def _report_text(report: dict) -> str:
     parts.append(practical.get("code") or "")
     parts.append(report.get("key_takeaway") or "")
     return "\n".join(p for p in parts if p)
+
+
+def _style_violations(text: str) -> list[str]:
+    """Hard-fail on AI-tell phrases and em-dash stacking."""
+    hits = sorted({m.group(0).lower() for m in BANNED_RE.finditer(text or "")})
+    if (text or "").count("\u2014") > MAX_EM_DASHES:
+        hits.append("too many em dashes")
+    return hits
 
 
 def _strip_fences(text: str) -> str:
@@ -106,13 +127,37 @@ def build_prompt(trend: dict, settings: Settings, candidate_snippets: list[dict]
         + (f"\n  snippet: {s.get('snippet', '')[:220]}" if s.get("snippet") else "")
         for s in candidate_snippets
     )
-    return f"""You are writing a short, engaging trend report for fullstack software engineers.
-Voice: conversational, punchy, a little irreverent — like a good Kotaku feature,
-not a corporate newsletter. Short sentences. Contractions welcome. Wit is good,
-hype is not. Never say "in today's fast-paced world". Never write a bulleted wall
-of buzzwords. Keep it concrete and specific.
+    return f"""You are writing a short feature for fullstack software engineers in the
+voice of a Kotaku staff writer: blunt, funny, opinionated, allergic to corporate
+prose. This is a blog with attitude, not a newsletter and not a press release.
+
+STUDY THESE VOICE SAMPLES. They are about unrelated topics on purpose — steal the
+rhythm, the attitude, the headline shape, the short paragraphs, and the dry
+asides. Do not reuse their subject matter.
 
 {VOICE_SAMPLES}
+
+HOW TO WRITE IT:
+- Headline: declarative and opinionated. Steal a Kotaku shape — a colon plus a
+  quoted reaction, a weary parenthetical aside ("..., If You Can Remember It
+  Exists"), or a flat fact delivered with side-eye. Never a generic noun phrase
+  like "The Rise of Agentic Workflows".
+- Dek: one sentence, same attitude, sets up the joke or the stakes.
+- Intro: open with a blunt claim, a tiny scene, or a number that lands. No
+  throat-clearing, no "In this article", no rhetorical-question bait.
+- Talk to the reader ("you", "we"). Take a position. Include at least one dry
+  joke or snarky aside that a human would actually write, and one concrete
+  specific detail (a product name, number, or version from the sources).
+- Short paragraphs: 1-3 sentences, occasionally a one-line paragraph for punch.
+- Subheadings: short and playful, not textbook labels.
+- Banned prose (these scream AI and are hard-fail): "in today's", "game-changer",
+  "delve", "landscape", "leverage", "robust", "seamless", "unlock", "supercharge",
+  "cutting-edge", "revolutionize", "harness", "it's not just X, it's Y",
+  "here's the thing", "the bottom line", "let's dive", "at the end of the day",
+  "this changes everything", "the future of X is here", "elevate", "navigate the",
+  "in conclusion", "ultimately,". Do not stack em dashes (max 4 in the whole piece).
+- No moralizing fake-deep wrap-up. The key takeaway should be one sharp, specific
+  sentence — a verdict, not a slogan.
 
 NOW WRITE ABOUT THIS TREND:
 Name: {trend.get('name', '')}
@@ -126,14 +171,13 @@ or URLs beyond them):
 
 Requirements:
 - Target {target_words} words total ({MIN_WORDS}-{MAX_WORDS} words, i.e. 2-5 minutes).
-- Structure: a catchy headline, one-sentence dek, a 1-2 paragraph intro hook,
-  2-4 body sections with subheadings, then a "practical" section that gives the
-  reader something concrete to try — a resource PLUS a simple example. If a code
+- Structure: headline, one-sentence dek, intro, 2-4 body sections with playful
+  subheadings, then a "practical" section that gives the reader something concrete
+  to try — a real resource from the sources PLUS a simple example. If a code
   snippet helps, include a short one (under 20 lines). Steps should be short and
   actionable.
 - The practical section must name at least one real resource from the supporting
-  sources (a repo, API, docs page, tool) and a simple example/experiment the
-  reader can run.
+  sources (a repo, API, docs page, tool) and a simple experiment the reader can run.
 - End with a one-sentence key takeaway.
 - No markdown fences around your response. No commentary before or after.
 
@@ -189,6 +233,10 @@ def validate_report(report: dict, trend: dict, log) -> dict:
         "practical": practical,
         "key_takeaway": str(report.get("key_takeaway") or "").strip(),
     }
+
+    violations = _style_violations(_report_text(cleaned))
+    if violations:
+        raise ValueError("AI-tell phrasing found: " + ", ".join(violations))
 
     words = _word_count(_report_text(cleaned))
     if words < MIN_WORDS or words > MAX_WORDS:
