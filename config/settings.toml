@@ -16,6 +16,10 @@ target_read_minutes = 3
 # can't touch shell/files/web — our Python owns all side effects.
 toolsets = "todo"
 
+# Hero image mode: "illustration" = LLM-drawn SVG scene about the article,
+# "abstract" = deterministic geometric art (no LLM call).
+hero_mode = "illustration"
+
 # How many days back the research pass looks for candidates.
 lookback_days = 7
 

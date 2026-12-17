@@ -10,7 +10,6 @@ Run with: .venv/bin/python -m routine.render [--file data/reports-YYYY-MM-DD.jso
 from __future__ import annotations
 
 import argparse
-import hashlib
 import html
 import json
 import re
@@ -21,21 +20,11 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from routine.config import Settings, load_settings
+from routine.hero import build_hero
 from routine.logging_setup import setup_logging
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = ROOT / "templates"
-
-# Hero palettes: [bg, shapeA, shapeB, accent]
-PALETTES = [
-    ("#14141b", "#2b6cb0", "#7c3aed", "#f6ad55"),
-    ("#101820", "#0f766e", "#0284c7", "#fbbf24"),
-    ("#1a1420", "#9d174d", "#7c3aed", "#38bdf8"),
-    ("#0f172a", "#1d4ed8", "#0ea5e9", "#f472b6"),
-    ("#18181b", "#b91c1c", "#f97316", "#fde68a"),
-    ("#111827", "#065f46", "#10b981", "#a7f3d0"),
-]
-
 
 # --------------------------------------------------------------------------- #
 # text helpers
@@ -72,58 +61,6 @@ def body_to_html(text: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# hero art (deterministic SVG, no API keys, a few KB)
-# --------------------------------------------------------------------------- #
-
-
-def make_hero_svg(headline: str) -> str:
-    digest = hashlib.sha256((headline or "").encode()).hexdigest()
-    bg, a, b, accent = PALETTES[int(digest[:2], 16) % len(PALETTES)]
-    n = [int(digest[i:i + 4], 16) for i in range(2, 18, 4)]
-
-    balls = []
-    for i, seed in enumerate(n[:4]):
-        cx = 140 + (seed % 900)
-        cy = 120 + ((seed // 7) % 380)
-        r = 70 + (seed % 150)
-        color = [a, b, accent, a][i]
-        opacity = round(0.55 + ((seed % 35) / 100), 2)
-        balls.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}" opacity="{opacity}"/>')
-
-    bars = []
-    for i in range(3):
-        w = 380 + (n[i] % 420)
-        y = 120 + i * 150
-        x = 60 + (n[i + 1] % 180)
-        bars.append(
-            f'<rect x="{x}" y="{y}" width="{w}" height="{18 + (n[i] % 14)}" '
-            f'rx="9" fill="{accent if i == 1 else "#ffffff"}" opacity="0.18"/>'
-        )
-
-    lines = []
-    for i in range(8):
-        x = 80 + i * 140
-        lines.append(f'<line x1="{x}" y1="0" x2="{x - 220}" y2="630" stroke="#ffffff" stroke-opacity="0.05" stroke-width="2"/>')
-
-    safe_title = html.escape(headline or "Trend Setter illustration")
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img">
-  <title>{safe_title}</title>
-  <rect width="1200" height="630" fill="{bg}"/>
-  {''.join(lines)}
-  {''.join(balls)}
-  {''.join(bars)}
-  <rect x="0" y="0" width="1200" height="630" fill="url(#vignette)"/>
-  <defs>
-    <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
-      <stop offset="60%" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.45"/>
-    </radialGradient>
-  </defs>
-</svg>
-"""
-
-
-# --------------------------------------------------------------------------- #
 # rendering
 # --------------------------------------------------------------------------- #
 
@@ -135,7 +72,8 @@ def _env() -> Environment:
     )
 
 
-def render_reports(settings: Settings, log, reports_path: Path | None = None) -> Path | None:
+def render_reports(settings: Settings, log, reports_path: Path | None = None,
+                   force_hero: bool = False) -> Path | None:
     path = reports_path or (sorted(settings.data_dir.glob("reports-*.json"))[-1]
                             if list(settings.data_dir.glob("reports-*.json")) else None)
     if path is None:
@@ -176,7 +114,12 @@ def render_reports(settings: Settings, log, reports_path: Path | None = None) ->
         report_dir.mkdir(parents=True, exist_ok=True)
 
         hero_path = report_dir / "hero.svg"
-        hero_path.write_text(make_hero_svg(headline))
+        if force_hero or not hero_path.exists():
+            hero_svg, hero_mode = build_hero(report, settings, log, force=force_hero)
+            hero_path.write_text(hero_svg)
+            log.info("hero for %r: %s (%d bytes)", headline[:40], hero_mode, len(hero_svg))
+        else:
+            log.info("hero for %r: cached", headline[:40])
 
         sections = [
             {"heading": s.get("heading", ""), "body_html": body_to_html(s.get("body", ""))}
@@ -202,7 +145,7 @@ def render_reports(settings: Settings, log, reports_path: Path | None = None) ->
             sources=report.get("sources") or [],
             css=css,
             hero_rel="hero.svg",
-            hero_alt=f"Abstract illustration for: {headline}",
+            hero_alt=f"Editorial illustration for: {headline}",
             reading_minutes=report.get("reading_minutes") or 3,
             word_count=report.get("word_count") or 0,
             confidence=report.get("confidence"),
@@ -247,11 +190,12 @@ def render_reports(settings: Settings, log, reports_path: Path | None = None) ->
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render reports into HTML artifacts")
     parser.add_argument("--file", type=Path, default=None, help="reports JSON to render")
+    parser.add_argument("--force-hero", action="store_true", help="regenerate hero images")
     args = parser.parse_args(argv)
 
     settings = load_settings()
     log = setup_logging(settings.logs_dir)
-    out = render_reports(settings, log, args.file)
+    out = render_reports(settings, log, args.file, force_hero=args.force_hero)
     return 0 if out else 1
 
 
