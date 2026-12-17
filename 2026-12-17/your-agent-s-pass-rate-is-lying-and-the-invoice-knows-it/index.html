@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Agent Has a Blank Check, And It&#39;s Spending It In Tokens — Trend Setter</title>
-  <meta name="description" content="AWS and Cognition are finally putting meters and budgets on autonomous agents, which is great news for anyone who likes knowing what a task cost before the invoice arrives.">
+  <title>Your Agent&#39;s Pass Rate Is Lying, and the Invoice Knows It — Trend Setter</title>
+  <meta name="description" content="The leaderboard says your agent got smarter. The bill says it got expensive, and only one of them ships with a budget.">
   <style>:root {
   --bg: #ffffff;
   --fg: #16161a;
@@ -183,56 +183,63 @@ footer h3 {
   <article class="report">
     <header>
       <p class="kicker">Trend Setter · week of 2026-12-17</p>
-      <h1>Your Agent Has a Blank Check, And It&#39;s Spending It In Tokens</h1>
-      <p class="dek">AWS and Cognition are finally putting meters and budgets on autonomous agents, which is great news for anyone who likes knowing what a task cost before the invoice arrives.</p>
-      <p class="meta">3 min read · confidence 0.7</p>
+      <h1>Your Agent&#39;s Pass Rate Is Lying, and the Invoice Knows It</h1>
+      <p class="dek">The leaderboard says your agent got smarter. The bill says it got expensive, and only one of them ships with a budget.</p>
+      <p class="meta">3 min read · confidence 0.72</p>
     </header>
 
-    <img class="hero" src="hero.svg" alt="Editorial illustration for: Your Agent Has a Blank Check, And It&#39;s Spending It In Tokens">
+    <img class="hero" src="hero.svg" alt="Editorial illustration for: Your Agent&#39;s Pass Rate Is Lying, and the Invoice Knows It">
 
     <div class="body">
-      <p>An agent can run for weeks, appear productive the entire time, and fail so quietly that the only alarm is your cloud bill. That&#x27;s not autonomy. That&#x27;s a token furnace with a calendar invite. Somewhere in your billing console, a tab is already sweating.</p>
+      <p>Your agent passed the task. Great. Now ask how many attempts it took, how many tokens it burned, and what that win cost. Most teams cannot answer, which is how a pass rate turns into a mystery with a credit card attached.</p>
 
       
-      <h2>The Invoice Is Not a Monitoring Strategy</h2>
-      <p>AWS open-sourced the Agent Tokenomics Framework, a reference implementation for controlling the token cost of multi-agent applications on Amazon Bedrock AgentCore. Translation: meter the tokens, cap the run, and treat spend like a design constraint instead of a postmortem. A reference implementation is not a magic eraser, but it gives you the boring plumbing: per-agent budgets, token accounting, and a cutoff that actually stops the party. Boring is the point. Finance can&#x27;t review vibes, and neither can your on-call engineer at 2 a.m. Without that plumbing, an agent doesn&#x27;t fail loudly. It fails by burning budget. You don&#x27;t get a stack trace. You get a bill.</p>
+      <h2>The Scoreboard Is Missing a Column</h2>
+      <p>We compare models like football teams: one number at the top and feelings everywhere else. The GPT-6.3 vs. GPT-6.2 Astra comparison puts the quiet part in the title: the difference is your bill, not your code. That is the new upgrade path. You are not buying a smarter agent so much as choosing a pricier way to retry.</p>
+<p>A model that scores higher and costs more per attempt is not automatically an upgrade. It is a rounding error with a marketing team.</p>
       
-      <h2>Devin Gets a KPI, You Get to Keep Your Job</h2>
-      <p>Cognition gave Devin Bots KPIs and budgets so they can work autonomously for weeks without losing the goal or running up a tab. The dashboard is the boring part. The budget is attached to an outcome, not a vibe. Cost per task becomes something you can argue about in code review. Saying &#x27;it works&#x27; is no longer a complete sentence. A long-running bot with a KPI and a budget is still a gamble, but at least it&#x27;s a measurable one. The invoice stops being a surprise and starts being a constraint.</p>
+      <h2>AWS Shipped a Meter, Cognition Shipped a Budget</h2>
+      <p>AWS open-sourced the Agent Tokenomics Framework, a reference implementation for controlling token cost in multi-agent applications on Amazon Bedrock AgentCore. That is the unglamorous part. Someone finally wrote down that tokens are a resource with a gauge, and the gauge belongs inside orchestration, not in a dashboard nobody opens on Friday.</p>
+<p>Cognition took the org-chart route. It gave Devin bots explicit KPIs and budgets so they can work autonomously for weeks, which the company calls &#x27;the age of outcome engineering.&#x27; A bot running for weeks without a budget is not autonomy. It is a subscription to surprise.</p>
       
-      <h2>Measure the Retry Tax</h2>
-      <p>A budget without a scoreboard is just a smaller fire. Log cost per successful attempt: total tokens and retries divided by tasks that actually finished. Then swap in a cheaper model and see whether the savings survive the retry tax. A model that needs three attempts to do one job is a subscription to retries with a sticker price. Leaderboards measure the first attempt under lab conditions. Production measures the third retry on a task nobody wrote down.</p>
+      <h2>The Green Number Has a Receipt</h2>
+      <p>GitHub and Microsoft&#x27;s AI for Good Lab measured Copilot Fusion at an estimated 41% less energy per attempt than the runner-up on Terminal-Bench 4.1. Read the unit again: per attempt. Not per successful task. If the cheaper run fails more often, the energy crown is decorative.</p>
+<p>Energy is becoming an ops line item, and ops line items are where budgets go to become real. You cannot put a percentage on a slide and call it an engineering plan. You need the denominator: how many tries did it take, and how many of them actually passed?</p>
       
 
       <section class="practical">
-        <h2>Go Meter One Workflow Today</h2>
-        <p>Use the AWS Agent Tokenomics Framework as your reference shape: per-agent token budget, hard cutoff, and a log line for every attempt. Run one existing workflow for a week, then swap a cheaper model under the same cap. A per-agent budget sounds fancy until you realize it is a counter and an if statement. Start with the counter. No migration, no committee, no slide deck.</p>
+        <h2>Meter One Task Before You Touch Your Model</h2>
+        <p>Start with the open-source Agent Tokenomics Framework from AWS and run the dullest experiment in engineering: one representative task, three attempts, a hard per-task budget, and a log that records tokens, dollars, and wall-clock time per attempt. Then compute cost per success instead of average benchmark score. The winner may not be the model with the prettiest pass rate.</p>
         
         <ol>
           
-          <li>Pick one unattended agent workflow with a clear done signal.</li>
+          <li>Pick one real task and put a hard dollar and token cap on it before the first call.</li>
           
-          <li>Wrap each task in a token budget and hard cutoff; mark the attempt failed when the cap trips.</li>
+          <li>Cap retries at three. When attempt three fails, stop and count the spend.</li>
           
-          <li>Log task_id, model, tokens_in, tokens_out, retries, success, and cost_per_successful_attempt.</li>
+          <li>Log tokens, cost_usd, wall_clock_s, and passed for every attempt, not just the final one.</li>
           
-          <li>Run 20 to 50 real tasks on the current model, then repeat with a cheaper model and compare cost per successful attempt and energy per attempt.</li>
+          <li>Attribute spend with the AWS Tokenomics framework, then compare cost per success across two models.</li>
           
         </ol>
         
         
-        <pre><code>def run_with_budget(task, model, max_tokens=40000):
-    spent = 0
-    for attempt in range(3):
-        result, used = call_model(task, model, max_tokens - spent)
-        spent += used
-        if result.ok:
-            log(task.id, model, spent, result)
-            return True
-        if spent &gt;= max_tokens:
-            break
-    log(task.id, model, spent, None)
-    return False</code></pre>
+        <pre><code>import time
+
+attempts = []
+for i in range(3):
+    t0 = time.time()
+    result = run_agent(task, max_tokens=task_budget)
+    attempts.append({
+        &#34;passed&#34;: result.passed,
+        &#34;tokens&#34;: result.tokens,
+        &#34;cost_usd&#34;: result.cost_usd,
+        &#34;wall_clock_s&#34;: round(time.time() - t0, 2),
+    })
+
+spend = sum(a[&#34;cost_usd&#34;] for a in attempts)
+wins = sum(a[&#34;passed&#34;] for a in attempts)
+cost_per_success = spend / wins if wins else None</code></pre>
         
         
         <p class="resource">Try this: <a href="https://www.infoq.com/news/2026/12/aws-tokenomics-agent/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global" rel="noopener">https://www.infoq.com/news/2026/12/aws-tokenomics-agent/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</a></p>
@@ -240,7 +247,7 @@ footer h3 {
       </section>
 
       
-      <p class="takeaway"><strong>Takeaway:</strong> If your agent can&#39;t tell you what a finished task costs, your budget is decorative and your credit card is load-bearing.</p>
+      <p class="takeaway"><strong>Takeaway:</strong> Rank agents by cost per successful task, not by pass rate, because a high score with no receipt is just a prettier way to overspend.</p>
       
     </div>
 
@@ -253,11 +260,13 @@ footer h3 {
         
         <li><a href="https://thenewstack.io/cognition-devin-outcomes-budgets/" rel="noopener">“The age of outcome engineering”: Cognition gives Devin Bots KPIs and budgets</a> · thenewstack.io</li>
         
-        <li><a href="https://thenewstack.io/open-model-inference-economics/" rel="noopener">Nebius says model selection should be treated as a measurement problem</a> · thenewstack.io</li>
+        <li><a href="https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/" rel="noopener">How GitHub Copilot Fusion can save energy on coding agent tasks</a> · blog.github.com</li>
+        
+        <li><a href="https://thenewstack.io/gpt-astra-upgrade-comparison/" rel="noopener">GPT-6.3 vs. GPT-6.2 Astra: The difference is your bill, not your code</a> · thenewstack.io</li>
         
       </ul>
       
-      <p class="footnote">Generated 2026-12-17 · 594 words · Trend Setter</p>
+      <p class="footnote">Generated 2026-12-17 · 595 words · Trend Setter</p>
     </footer>
   </article>
 </body>
