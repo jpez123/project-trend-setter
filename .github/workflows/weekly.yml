@@ -2,8 +2,10 @@ name: Weekly Trend Setter
 
 on:
   schedule:
-    # Sunday 18:00 UTC (Monday early morning UTC+10). Edit to taste; Actions cron is UTC.
-    - cron: "0 18 * * 0"
+    # Saturday 10:00 PM EST = Sunday 03:00 UTC. Actions cron is always UTC.
+    # During EDT (roughly Mar-Nov) this fires at 11:00 PM local unless you bump
+    # it to "0 2 * * 0" for the summer months.
+    - cron: "0 3 * * 0"
   workflow_dispatch: {}   # manual "Run workflow" button in the Actions tab
 
 permissions:
