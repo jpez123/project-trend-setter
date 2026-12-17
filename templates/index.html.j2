@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trend Setter — week of {{ week }}</title>
+  <style>{{ css }}</style>
+</head>
+<body>
+  <main class="report index">
+    <header>
+      <p class="kicker">Trend Setter</p>
+      <h1>This week in AI tooling</h1>
+      <p class="dek">Week of {{ week }} · {{ reports|length }} trend{{ '' if reports|length == 1 else 's' }}</p>
+    </header>
+    <ul class="index-list">
+      {% for r in reports %}
+      <li>
+        <a href="{{ r.slug }}/index.html">
+          <h2>{{ r.headline }}</h2>
+          <p>{{ r.dek }}</p>
+          <span class="meta">{{ r.reading_minutes }} min read</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <footer>
+      <p class="footnote">Generated {{ generated_at[:10] }} · Trend Setter</p>
+    </footer>
+  </main>
+</body>
+</html>

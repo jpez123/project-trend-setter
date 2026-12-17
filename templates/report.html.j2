@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ headline }} — Trend Setter</title>
+  <meta name="description" content="{{ dek }}">
+  <style>{{ css }}</style>
+</head>
+<body>
+  <article class="report">
+    <header>
+      <p class="kicker">Trend Setter · week of {{ week }}</p>
+      <h1>{{ headline }}</h1>
+      {% if dek %}<p class="dek">{{ dek }}</p>{% endif %}
+      <p class="meta">{{ reading_minutes }} min read{% if confidence %} · confidence {{ confidence }}{% endif %}</p>
+    </header>
+
+    <img class="hero" src="{{ hero_rel }}" alt="{{ hero_alt }}">
+
+    <div class="body">
+      {{ intro_html | safe }}
+
+      {% for section in sections %}
+      <h2>{{ section.heading }}</h2>
+      {{ section.body_html | safe }}
+      {% endfor %}
+
+      <section class="practical">
+        <h2>{{ practical.heading }}</h2>
+        {{ practical.body_html | safe }}
+        {% if practical.steps %}
+        <ol>
+          {% for step in practical.steps %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+        {% if practical.code %}
+        <pre><code>{{ practical.code }}</code></pre>
+        {% endif %}
+        {% if practical.resource_url %}
+        <p class="resource">Try this: <a href="{{ practical.resource_url }}" rel="noopener">{{ practical.resource_url }}</a></p>
+        {% endif %}
+      </section>
+
+      {% if key_takeaway %}
+      <p class="takeaway"><strong>Takeaway:</strong> {{ key_takeaway }}</p>
+      {% endif %}
+    </div>
+
+    <footer>
+      {% if sources %}
+      <h3>Sources</h3>
+      <ul class="sources">
+        {% for s in sources %}
+        <li><a href="{{ s.url }}" rel="noopener">{{ s.title or s.url }}</a>{% if s.source %} · {{ s.source }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <p class="footnote">Generated {{ generated_at[:10] }} · {{ word_count }} words · Trend Setter</p>
+    </footer>
+  </article>
+</body>
+</html>
