@@ -198,7 +198,12 @@ def send_email(settings: Settings, subject: str, text_body: str, html_body: str,
     msg.attach(MIMEText(html_body, "html", "utf-8"))
 
     log.info("sending digest to %s via %s:%d", ", ".join(settings.recipients), host, port)
-    with smtplib.SMTP(host, port, timeout=30) as server:
+    if port == 465:
+        # Implicit TLS port — SMTPS, no STARTTLS.
+        server_cm = smtplib.SMTP_SSL(host, port, timeout=30)
+    else:
+        server_cm = smtplib.SMTP(host, port, timeout=30)
+    with server_cm as server:
         server.ehlo()
         if port != 465:
             server.starttls()
