@@ -1,0 +1,356 @@
+"""Step 4 — the report generator: turn trends into readable, voice-y articles.
+
+One report per trend. Punchy, opinionated, readable in a few minutes, and
+always with something hands-on to try. Output is structured JSON (headline,
+intro, sections, practical, sources) so the renderer can template it without
+regex surgery, plus a Markdown mirror for easy eyeballing.
+
+Run with: .venv/bin/python -m routine.write [--file data/trends-YYYY-MM-DD.json]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from routine.config import Settings, load_settings
+from routine.hermes_client import HermesError, ask
+from routine.logging_setup import setup_logging
+
+WORDS_PER_MINUTE = 200
+MIN_WORDS = 400      # ~2 minutes
+MAX_WORDS = 1000     # ~5 minutes
+
+# Voice samples — deliberately about unrelated dev topics so they teach style,
+# not subject matter.
+VOICE_SAMPLES = """Example A:
+Headline: Your Linter Is Now a Landlord
+Dek: Everyone wanted stricter checks. Nobody asked what happens when the checks start editing the lease.
+Intro: Remember when a linter just nagged you about trailing whitespace and you could ignore it until Friday? Those days are gone. The new generation doesn't just flag problems — it rewrites the whole neighborhood while you're out for coffee, and honestly, half of us are thrilled and the other half are refreshing git reflog in a cold sweat.
+Body: Here's the thing nobody mentions at the conference talk: rules that fix themselves are great right up until they fix something you didn't sign off on. The teams getting real mileage out of this are the ones treating the config file like a contract, not a suggestion box.
+
+Example B:
+Headline: The Database Is Faster Than Your Excuses
+Dek: We benchmarked the thing you keep calling slow, and friend, it is not the thing.
+Intro: Every engineering team has that one sacred scapegoat — the database that's "always the bottleneck", the cache that "just needs more RAM". So we finally measured it, and the results are equal parts satisfying and deeply humiliating. Turns out the slow part was the 400-line N+1 query you wrote in 2023 and never thought about again.
+Body: Nobody's ordering you to delete your ORM layer in dramatic fashion at standup. But there's a boring middle ground between "database bad" and "micro-optimize everything": look at the query log, pick the worst offender, and fix that one. It takes an afternoon and a little humility."""
+
+
+# --------------------------------------------------------------------------- #
+# helpers
+# --------------------------------------------------------------------------- #
+
+
+def _word_count(text: str) -> int:
+    return len(re.findall(r"[A-Za-z0-9'’\-]+", text or ""))
+
+
+def _report_text(report: dict) -> str:
+    parts = [report.get("headline", ""), report.get("dek", ""), report.get("intro", "")]
+    for section in report.get("sections") or []:
+        parts.append(section.get("heading", ""))
+        parts.append(section.get("body", ""))
+    practical = report.get("practical") or {}
+    parts.append(practical.get("heading", ""))
+    parts.append(practical.get("body", ""))
+    parts.extend(practical.get("steps") or [])
+    parts.append(practical.get("code") or "")
+    parts.append(report.get("key_takeaway") or "")
+    return "\n".join(p for p in parts if p)
+
+
+def _strip_fences(text: str) -> str:
+    cleaned = text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned
+
+
+def _extract_json(text: str) -> dict:
+    cleaned = _strip_fences(text)
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start == -1 or end == -1 or end <= start:
+        raise ValueError("no JSON object found in response")
+    return json.loads(cleaned[start:end + 1])
+
+
+def _load_candidates_for(settings: Settings, trend_file: dict) -> list[dict]:
+    path = Path(trend_file.get("candidates_file") or "")
+    if not path.is_absolute():
+        path = Path(settings.data_dir.parent) / path if str(path) else path
+    if not path.exists():
+        # fall back to the dated candidates file for the same week
+        path = settings.data_dir / f"candidates-{trend_file.get('week')}.json"
+    if not path.exists():
+        return []
+    try:
+        return json.loads(path.read_text()).get("candidates", [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
+# --------------------------------------------------------------------------- #
+# prompt
+# --------------------------------------------------------------------------- #
+
+
+def build_prompt(trend: dict, settings: Settings, candidate_snippets: list[dict]) -> str:
+    target_words = settings.target_read_minutes * WORDS_PER_MINUTE
+    sources_block = "\n".join(
+        f"- {s.get('title', '')} — {s.get('url', '')} ({s.get('source', '')})"
+        + (f"\n  snippet: {s.get('snippet', '')[:220]}" if s.get("snippet") else "")
+        for s in candidate_snippets
+    )
+    return f"""You are writing a short, engaging trend report for fullstack software engineers.
+Voice: conversational, punchy, a little irreverent — like a good Kotaku feature,
+not a corporate newsletter. Short sentences. Contractions welcome. Wit is good,
+hype is not. Never say "in today's fast-paced world". Never write a bulleted wall
+of buzzwords. Keep it concrete and specific.
+
+{VOICE_SAMPLES}
+
+NOW WRITE ABOUT THIS TREND:
+Name: {trend.get('name', '')}
+Thesis: {trend.get('thesis', '')}
+Why it matters: {trend.get('why_it_matters', '')}
+Practical angle: {trend.get('practical_angle', '')}
+
+Supporting sources (ground your claims in these — do not invent facts, numbers,
+or URLs beyond them):
+{sources_block or '(no extra sources provided)'}
+
+Requirements:
+- Target {target_words} words total ({MIN_WORDS}-{MAX_WORDS} words, i.e. 2-5 minutes).
+- Structure: a catchy headline, one-sentence dek, a 1-2 paragraph intro hook,
+  2-4 body sections with subheadings, then a "practical" section that gives the
+  reader something concrete to try — a resource PLUS a simple example. If a code
+  snippet helps, include a short one (under 20 lines). Steps should be short and
+  actionable.
+- The practical section must name at least one real resource from the supporting
+  sources (a repo, API, docs page, tool) and a simple example/experiment the
+  reader can run.
+- End with a one-sentence key takeaway.
+- No markdown fences around your response. No commentary before or after.
+
+Return ONLY valid JSON, no markdown fences, in this exact shape:
+{{"headline": "...", "dek": "...", "intro": "...", "sections": [{{"heading": "...", "body": "..."}}], "practical": {{"heading": "...", "body": "...", "steps": ["..."], "code": "optional short snippet or empty string", "resource_url": "url from the supporting sources if applicable or empty string"}}, "key_takeaway": "..."}}
+"""
+
+
+# --------------------------------------------------------------------------- #
+# validation + retry
+# --------------------------------------------------------------------------- #
+
+
+def validate_report(report: dict, trend: dict, log) -> dict:
+    """Ensure the report has the required shape and sits in the word window."""
+    if not isinstance(report, dict):
+        raise ValueError("report is not an object")
+
+    headline = str(report.get("headline") or "").strip()
+    intro = str(report.get("intro") or "").strip()
+    if not headline or not intro:
+        raise ValueError("missing headline or intro")
+
+    sections = []
+    for raw in report.get("sections") or []:
+        if not isinstance(raw, dict):
+            continue
+        heading = str(raw.get("heading") or "").strip()
+        body = str(raw.get("body") or "").strip()
+        if heading and body:
+            sections.append({"heading": heading, "body": body})
+    if len(sections) < 2:
+        raise ValueError("need at least 2 body sections")
+
+    practical_raw = report.get("practical") or {}
+    practical = {
+        "heading": str(practical_raw.get("heading") or "Try it this week").strip(),
+        "body": str(practical_raw.get("body") or "").strip(),
+        "steps": [str(s).strip() for s in (practical_raw.get("steps") or []) if str(s).strip()],
+        "code": str(practical_raw.get("code") or "").strip(),
+        "resource_url": str(practical_raw.get("resource_url") or "").strip(),
+    }
+    if not practical["body"]:
+        raise ValueError("missing practical body")
+    if not practical["steps"] and not practical["code"]:
+        raise ValueError("practical section has no steps or code example")
+
+    cleaned = {
+        "headline": headline,
+        "dek": str(report.get("dek") or "").strip(),
+        "intro": intro,
+        "sections": sections,
+        "practical": practical,
+        "key_takeaway": str(report.get("key_takeaway") or "").strip(),
+    }
+
+    words = _word_count(_report_text(cleaned))
+    if words < MIN_WORDS or words > MAX_WORDS:
+        raise ValueError(f"length {words} words outside {MIN_WORDS}-{MAX_WORDS}")
+    log.info("report %r: %d words (~%d min)", trend.get("name", ""), words,
+             max(1, round(words / WORDS_PER_MINUTE)))
+    return cleaned
+
+
+def generate_report(trend: dict, settings: Settings, candidate_snippets: list[dict], log) -> dict:
+    prompt = build_prompt(trend, settings, candidate_snippets)
+    last_err: Exception | None = None
+    for attempt in (1, 2):
+        reply = ask(prompt, settings, log, timeout=420)
+        try:
+            report = validate_report(_extract_json(reply), trend, log)
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            log.warning("attempt %d for %r: %s", attempt, trend.get("name"), exc)
+            prompt = prompt + (
+                f"\n\nYour previous reply failed validation: {exc}. "
+                "Return ONLY the JSON object, with 2-4 body sections, a practical "
+                f"section with steps, and total length between {MIN_WORDS} and {MAX_WORDS} words."
+            )
+            continue
+        report["sources"] = trend.get("sources") or []
+        return report
+    raise ValueError(f"could not generate a valid report for {trend.get('name')!r}: {last_err}")
+
+
+# --------------------------------------------------------------------------- #
+# markdown mirror
+# --------------------------------------------------------------------------- #
+
+
+def report_to_markdown(week: str, reports: list[dict]) -> str:
+    lines = [f"# Trend Setter — week of {week}", ""]
+    for r in reports:
+        lines += [
+            f"## {r['headline']}",
+            f"*{r['dek']}*" if r.get("dek") else "",
+            "",
+            r["intro"],
+            "",
+        ]
+        for section in r["sections"]:
+            lines += [f"### {section['heading']}", section["body"], ""]
+        practical = r["practical"]
+        lines += [f"### {practical['heading']}", practical["body"], ""]
+        if practical.get("steps"):
+            lines += [f"- {s}" for s in practical["steps"]]
+            lines.append("")
+        if practical.get("code"):
+            lines += ["```", practical["code"], "```", ""]
+        if practical.get("resource_url"):
+            lines += [f"Resource: {practical['resource_url']}", ""]
+        if r.get("key_takeaway"):
+            lines += [f"**Takeaway:** {r['key_takeaway']}", ""]
+        if r.get("sources"):
+            lines.append("Sources:")
+            lines += [f"- [{s.get('title') or s.get('url')}]({s.get('url')})" for s in r["sources"]]
+            lines.append("")
+        lines.append(f"_{r.get('word_count', 0)} words (~{r.get('reading_minutes', 0)} min)_")
+        lines.append("")
+    return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------- #
+# entry points
+# --------------------------------------------------------------------------- #
+
+
+def _latest_trends(settings: Settings) -> Path | None:
+    files = sorted(settings.data_dir.glob("trends-*.json"))
+    return files[-1] if files else None
+
+
+def run(settings: Settings, log, trends_path: Path | None = None) -> Path | None:
+    path = trends_path or _latest_trends(settings)
+    if path is None:
+        log.error("No trends file found in %s — run routine.pick first", settings.data_dir)
+        return None
+    if not path.exists():
+        log.error("Trends file not found: %s", path)
+        return None
+
+    trend_file = json.loads(path.read_text())
+    trends = trend_file.get("trends") or []
+    if not trends:
+        log.error("Trends file %s has no trends", path)
+        return None
+
+    candidates = _load_candidates_for(settings, trend_file)
+    reports: list[dict] = []
+
+    for trend in trends:
+        snippets: list[dict] = []
+        if candidates and trend.get("candidate_ids"):
+            for idx in trend["candidate_ids"]:
+                if 0 <= idx < len(candidates):
+                    c = candidates[idx]
+                    snippets.append({
+                        "title": c.get("title"),
+                        "url": c.get("url"),
+                        "source": c.get("source"),
+                        "snippet": c.get("snippet"),
+                    })
+        if not snippets:
+            snippets = trend.get("sources") or []
+
+        try:
+            report = generate_report(trend, settings, snippets, log)
+        except (HermesError, ValueError) as exc:
+            log.error("skipping trend %r: %s", trend.get("name"), exc)
+            continue
+
+        words = _word_count(_report_text(report))
+        report["trend_name"] = trend.get("name")
+        report["confidence"] = trend.get("confidence")
+        report["word_count"] = words
+        report["reading_minutes"] = max(1, round(words / WORDS_PER_MINUTE))
+        reports.append(report)
+
+    if not reports:
+        log.error("No reports generated")
+        return None
+
+    stamp = path.stem.replace("trends-", "")
+    payload = {
+        "week": stamp,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "model": settings.model,
+        "provider": settings.provider,
+        "trends_file": str(path),
+        "report_count": len(reports),
+        "reports": reports,
+    }
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    out_json = settings.data_dir / f"reports-{stamp}.json"
+    out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
+
+    out_md = settings.data_dir / f"reports-{stamp}.md"
+    out_md.write_text(report_to_markdown(stamp, reports))
+
+    log.info("Wrote %d reports to %s (+ %s)", len(reports), out_json, out_md.name)
+    return out_json
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate voice-y reports from picked trends")
+    parser.add_argument("--file", type=Path, default=None, help="trends JSON to use")
+    args = parser.parse_args(argv)
+
+    settings = load_settings()
+    log = setup_logging(settings.logs_dir)
+    try:
+        out = run(settings, log, args.file)
+    except HermesError as exc:
+        log.error("Hermes call failed: %s", exc)
+        return 1
+    return 0 if out else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
