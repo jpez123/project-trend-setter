@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Agent Has a Blank Check, And It&#39;s Spending It In Tokens — Trend Setter</title>
+  <meta name="description" content="AWS and Cognition are finally putting meters and budgets on autonomous agents, which is great news for anyone who likes knowing what a task cost before the invoice arrives.">
+  <style>:root {
+  --bg: #ffffff;
+  --fg: #16161a;
+  --muted: #6b6b76;
+  --rule: #e6e6ec;
+  --accent: #d92b2b;
+  --code-bg: #f4f4f7;
+  --link: #1a4fd6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131316;
+    --fg: #ececf1;
+    --muted: #9a9aa8;
+    --rule: #2a2a33;
+    --accent: #ff5a5a;
+    --code-bg: #1d1d24;
+    --link: #8fb0ff;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+.report {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 22px 64px;
+}
+
+.kicker {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.dek {
+  margin: 0 0 16px;
+  font-size: 1.18rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 28px 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+}
+
+.body { margin-top: 28px; }
+
+h2 {
+  margin: 38px 0 10px;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0 0 18px; }
+
+a { color: var(--link); }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.practical {
+  margin: 40px 0;
+  padding: 22px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--code-bg);
+}
+
+.practical h2 { margin-top: 0; }
+
+.practical ol { margin: 0 0 18px; padding-left: 22px; }
+.practical li { margin-bottom: 8px; }
+
+.resource { font-size: 0.92rem; word-break: break-word; }
+
+.takeaway {
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 2px solid var(--accent);
+  font-size: 1.04rem;
+}
+
+footer {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+footer h3 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg);
+}
+
+.sources { margin: 0 0 18px; padding-left: 18px; }
+.sources li { margin-bottom: 6px; word-break: break-word; }
+
+.footnote { font-size: 0.78rem; }
+
+/* index page */
+.index-list { list-style: none; margin: 32px 0 0; padding: 0; }
+.index-list li {
+  border-top: 1px solid var(--rule);
+  padding: 22px 0;
+}
+.index-list a { text-decoration: none; color: inherit; display: block; }
+.index-list a:hover h2 { color: var(--accent); }
+.index-list h2 { margin: 0 0 8px; font-size: 1.45rem; }
+.index-list p { margin: 0 0 8px; color: var(--muted); }
+
+@media (max-width: 520px) {
+  body { font-size: 17.5px; }
+  .report { padding: 32px 18px 48px; }
+  .practical { padding: 18px 16px; }
+}
+</style>
+</head>
+<body>
+  <article class="report">
+    <header>
+      <p class="kicker">Trend Setter · week of 2026-12-17</p>
+      <h1>Your Agent Has a Blank Check, And It&#39;s Spending It In Tokens</h1>
+      <p class="dek">AWS and Cognition are finally putting meters and budgets on autonomous agents, which is great news for anyone who likes knowing what a task cost before the invoice arrives.</p>
+      <p class="meta">3 min read · confidence 0.7</p>
+    </header>
+
+    <img class="hero" src="hero.svg" alt="Editorial illustration for: Your Agent Has a Blank Check, And It&#39;s Spending It In Tokens">
+
+    <div class="body">
+      <p>An agent can run for weeks, appear productive the entire time, and fail so quietly that the only alarm is your cloud bill. That&#x27;s not autonomy. That&#x27;s a token furnace with a calendar invite. Somewhere in your billing console, a tab is already sweating.</p>
+
+      
+      <h2>The Invoice Is Not a Monitoring Strategy</h2>
+      <p>AWS open-sourced the Agent Tokenomics Framework, a reference implementation for controlling the token cost of multi-agent applications on Amazon Bedrock AgentCore. Translation: meter the tokens, cap the run, and treat spend like a design constraint instead of a postmortem. A reference implementation is not a magic eraser, but it gives you the boring plumbing: per-agent budgets, token accounting, and a cutoff that actually stops the party. Boring is the point. Finance can&#x27;t review vibes, and neither can your on-call engineer at 2 a.m. Without that plumbing, an agent doesn&#x27;t fail loudly. It fails by burning budget. You don&#x27;t get a stack trace. You get a bill.</p>
+      
+      <h2>Devin Gets a KPI, You Get to Keep Your Job</h2>
+      <p>Cognition gave Devin Bots KPIs and budgets so they can work autonomously for weeks without losing the goal or running up a tab. The dashboard is the boring part. The budget is attached to an outcome, not a vibe. Cost per task becomes something you can argue about in code review. Saying &#x27;it works&#x27; is no longer a complete sentence. A long-running bot with a KPI and a budget is still a gamble, but at least it&#x27;s a measurable one. The invoice stops being a surprise and starts being a constraint.</p>
+      
+      <h2>Measure the Retry Tax</h2>
+      <p>A budget without a scoreboard is just a smaller fire. Log cost per successful attempt: total tokens and retries divided by tasks that actually finished. Then swap in a cheaper model and see whether the savings survive the retry tax. A model that needs three attempts to do one job is a subscription to retries with a sticker price. Leaderboards measure the first attempt under lab conditions. Production measures the third retry on a task nobody wrote down.</p>
+      
+
+      <section class="practical">
+        <h2>Go Meter One Workflow Today</h2>
+        <p>Use the AWS Agent Tokenomics Framework as your reference shape: per-agent token budget, hard cutoff, and a log line for every attempt. Run one existing workflow for a week, then swap a cheaper model under the same cap. A per-agent budget sounds fancy until you realize it is a counter and an if statement. Start with the counter. No migration, no committee, no slide deck.</p>
+        
+        <ol>
+          
+          <li>Pick one unattended agent workflow with a clear done signal.</li>
+          
+          <li>Wrap each task in a token budget and hard cutoff; mark the attempt failed when the cap trips.</li>
+          
+          <li>Log task_id, model, tokens_in, tokens_out, retries, success, and cost_per_successful_attempt.</li>
+          
+          <li>Run 20 to 50 real tasks on the current model, then repeat with a cheaper model and compare cost per successful attempt and energy per attempt.</li>
+          
+        </ol>
+        
+        
+        <pre><code>def run_with_budget(task, model, max_tokens=40000):
+    spent = 0
+    for attempt in range(3):
+        result, used = call_model(task, model, max_tokens - spent)
+        spent += used
+        if result.ok:
+            log(task.id, model, spent, result)
+            return True
+        if spent &gt;= max_tokens:
+            break
+    log(task.id, model, spent, None)
+    return False</code></pre>
+        
+        
+        <p class="resource">Try this: <a href="https://www.infoq.com/news/2026/12/aws-tokenomics-agent/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global" rel="noopener">https://www.infoq.com/news/2026/12/aws-tokenomics-agent/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</a></p>
+        
+      </section>
+
+      
+      <p class="takeaway"><strong>Takeaway:</strong> If your agent can&#39;t tell you what a finished task costs, your budget is decorative and your credit card is load-bearing.</p>
+      
+    </div>
+
+    <footer>
+      
+      <h3>Sources</h3>
+      <ul class="sources">
+        
+        <li><a href="https://www.infoq.com/news/2026/12/aws-tokenomics-agent/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global" rel="noopener">AWS Open-Sources Tokenomics Framework to Control AI Agent Costs</a> · infoq.com</li>
+        
+        <li><a href="https://thenewstack.io/cognition-devin-outcomes-budgets/" rel="noopener">“The age of outcome engineering”: Cognition gives Devin Bots KPIs and budgets</a> · thenewstack.io</li>
+        
+        <li><a href="https://thenewstack.io/open-model-inference-economics/" rel="noopener">Nebius says model selection should be treated as a measurement problem</a> · thenewstack.io</li>
+        
+      </ul>
+      
+      <p class="footnote">Generated 2026-12-17 · 594 words · Trend Setter</p>
+    </footer>
+  </article>
+</body>
+</html>

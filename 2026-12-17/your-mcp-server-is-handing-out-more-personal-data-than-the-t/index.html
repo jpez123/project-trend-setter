@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your MCP Server Is Handing Out More Personal Data Than The Task Asked For — Trend Setter</title>
+  <meta name="description" content="A new engineering runbook says the quiet part out loud, and your agent&#39;s borrowed user login is not a governance strategy.">
+  <style>:root {
+  --bg: #ffffff;
+  --fg: #16161a;
+  --muted: #6b6b76;
+  --rule: #e6e6ec;
+  --accent: #d92b2b;
+  --code-bg: #f4f4f7;
+  --link: #1a4fd6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131316;
+    --fg: #ececf1;
+    --muted: #9a9aa8;
+    --rule: #2a2a33;
+    --accent: #ff5a5a;
+    --code-bg: #1d1d24;
+    --link: #8fb0ff;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+.report {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 22px 64px;
+}
+
+.kicker {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.dek {
+  margin: 0 0 16px;
+  font-size: 1.18rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 28px 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+}
+
+.body { margin-top: 28px; }
+
+h2 {
+  margin: 38px 0 10px;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0 0 18px; }
+
+a { color: var(--link); }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.practical {
+  margin: 40px 0;
+  padding: 22px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--code-bg);
+}
+
+.practical h2 { margin-top: 0; }
+
+.practical ol { margin: 0 0 18px; padding-left: 22px; }
+.practical li { margin-bottom: 8px; }
+
+.resource { font-size: 0.92rem; word-break: break-word; }
+
+.takeaway {
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 2px solid var(--accent);
+  font-size: 1.04rem;
+}
+
+footer {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+footer h3 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg);
+}
+
+.sources { margin: 0 0 18px; padding-left: 18px; }
+.sources li { margin-bottom: 6px; word-break: break-word; }
+
+.footnote { font-size: 0.78rem; }
+
+/* index page */
+.index-list { list-style: none; margin: 32px 0 0; padding: 0; }
+.index-list li {
+  border-top: 1px solid var(--rule);
+  padding: 22px 0;
+}
+.index-list a { text-decoration: none; color: inherit; display: block; }
+.index-list a:hover h2 { color: var(--accent); }
+.index-list h2 { margin: 0 0 8px; font-size: 1.45rem; }
+.index-list p { margin: 0 0 8px; color: var(--muted); }
+
+@media (max-width: 520px) {
+  body { font-size: 17.5px; }
+  .report { padding: 32px 18px 48px; }
+  .practical { padding: 18px 16px; }
+}
+</style>
+</head>
+<body>
+  <article class="report">
+    <header>
+      <p class="kicker">Trend Setter · week of 2026-12-17</p>
+      <h1>Your MCP Server Is Handing Out More Personal Data Than The Task Asked For</h1>
+      <p class="dek">A new engineering runbook says the quiet part out loud, and your agent&#39;s borrowed user login is not a governance strategy.</p>
+      <p class="meta">4 min read · confidence 0.66</p>
+    </header>
+
+    <img class="hero" src="hero.svg" alt="Editorial illustration for: Your MCP Server Is Handing Out More Personal Data Than The Task Asked For">
+
+    <div class="body">
+      <p>Here is a boring thing that happens in production: an MCP server gets a request for one invoice&#x27;s status and returns the invoice, the billing address, the phone number, and a support note about a refund from 2024. The model wanted one field. Nobody coded a limit, so there is no limit, and everybody moves on until an auditor asks where that phone number went.</p>
+
+      
+      <h2>The Runbook Is Telling On You</h2>
+      <p>The InfoQ piece &quot;Building Privacy-Aware MCP Servers: An Engineering Runbook&quot; is not subtle. Its premise is that MCP servers routinely hand back more personal data than a task actually requires, and it lays out a six-stage runbook to fix that.</p>
+<p>The early stages are the ones you can do before lunch: classify what your server returns, split broad tools into purpose-scoped ones, and put schemas plus response limits on the payload. That is it. No purchase order, no platform migration, just an honest look at the fields your server sprays at every caller.</p>
+<p>The reason teams skip it is that the broad tool works. It fetches everything, the model sorts it out, and the demo is lovely. The reason auditors do not skip it is that &quot;the model sorts it out&quot; is not a retention policy.</p>
+      
+      <h2>Your Agent Is Using Your Login</h2>
+      <p>Meanwhile the identity layer is arriving, because someone finally noticed the agent has no badge. The huizhi-ai/AI-IAM repo (231 stars, and yes, that is the whole pitch of the thing) bolts enterprise controls onto humans and agents alike: OIDC/JWT, token exchange, RBAC, scoped sk_live-style keys, and gateway pieces for APISIX and MCP.</p>
+<p>Translation: the agent gets its own service credential with a permission list, instead of your user token with your entire life attached. If your agent calls any MCP tool with full user credentials, you have an unbounded data-access surface wearing a helpful little face.</p>
+<p>That is the whole gap. A per-tool permission list is boring right up until the day the agent gets prompt-injected and goes shopping with your account.</p>
+      
+      <h2>Audit Trails Beat Standup Notes</h2>
+      <p>The NewStack report on Microsoft&#x27;s Ignite 2026 agent governance push points the same direction at vendor scale: continuous audit collection across agent runtimes, plus a lot more security and SRE headcount. Which tracks. Someone has to read the logs.</p>
+<p>Audit evidence is the part every team forgets until procurement asks which agent touched which record at 2:14 a.m. on a Tuesday. You cannot reconstruct that from a Slack thread and a hopeful memory.</p>
+<p>Collecting it is not glamorous. Neither is an incident review where the answer is &quot;the agent had full permissions because that worked at the time.&quot;</p>
+      
+
+      <section class="practical">
+        <h2>Do One MCP Server This Week</h2>
+        <p>Take the InfoQ runbook&#x27;s first steps and apply them to a single server you already run. It is an afternoon of unglamorous edits, and you will find at least one tool returning a whole row when the task needed two columns. Then read the first half of huizhi-ai/AI-IAM to see how the credential side is meant to look next to those scoped tools.</p>
+        
+        <ol>
+          
+          <li>Pick one MCP server in production. Log every field each tool returns for a day, no judgment yet.</li>
+          
+          <li>Classify each field as needed for the task or unexplained. The unexplained pile is your list.</li>
+          
+          <li>Split the broadest tool into purpose-scoped tools with explicit response schemas and a row cap, roughly like the snippet below.</li>
+          
+          <li>Give the agent its own service credential with only those tools permitted, instead of replaying the user&#39;s token.</li>
+          
+          <li>Re-run the same prompt, diff the payload, and confirm the extra personal fields are gone.</li>
+          
+        </ol>
+        
+        
+        <pre><code>tools:
+  get_invoice_status:
+    fields: [invoice_id, amount_due, currency]
+    max_rows: 1
+  get_delivery_city:
+    fields: [order_id, city, postal_code]
+    max_rows: 1
+
+# agent credential (scoped, not the user&#39;s token)
+# scopes: [get_invoice_status, get_delivery_city]</code></pre>
+        
+        
+        <p class="resource">Try this: <a href="https://www.infoq.com/articles/privacy-aware-mcp-servers-runbook/" rel="noopener">https://www.infoq.com/articles/privacy-aware-mcp-servers-runbook/</a></p>
+        
+      </section>
+
+      
+      <p class="takeaway"><strong>Takeaway:</strong> If your agent calls MCP tools with your user token and no field or row limits, you have not shipped an automation, you have shipped an unbounded data-access surface with a nice demo.</p>
+      
+    </div>
+
+    <footer>
+      
+      <h3>Sources</h3>
+      <ul class="sources">
+        
+        <li><a href="https://github.com/huizhi-ai/AI-IAM" rel="noopener">huizhi-ai/AI-IAM</a> · github.com</li>
+        
+        <li><a href="https://www.infoq.com/articles/privacy-aware-mcp-servers-runbook/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global" rel="noopener">Article: Building Privacy-Aware MCP Servers: An Engineering Runbook</a> · infoq.com</li>
+        
+        <li><a href="https://thenewstack.io/microsoft-ignite-2026-agentic-observability/" rel="noopener">Microsoft takes on the challenge of governing AI agents at scale</a> · thenewstack.io</li>
+        
+      </ul>
+      
+      <p class="footnote">Generated 2026-12-17 · 707 words · Trend Setter</p>
+    </footer>
+  </article>
+</body>
+</html>
