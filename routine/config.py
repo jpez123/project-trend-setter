@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +21,35 @@ def load_env(path: Path = ROOT / ".env") -> None:
             continue
         key, _, value = line.partition("=")
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+ENV_REF_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
+
+
+def _expand_env(value):
+    """Recursively expand ${VAR} / ${VAR:-default} references in config values."""
+    if isinstance(value, str):
+        return ENV_REF_RE.sub(
+            lambda m: os.environ.get(m.group(1)) or (m.group(2) or ""),
+            value,
+        )
+    if isinstance(value, list):
+        return [_expand_env(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _expand_env(v) for k, v in value.items()}
+    return value
+
+
+def _as_list(value) -> list[str]:
+    """Accept a list, or a comma-separated string (handy when sourced from env)."""
+    if isinstance(value, str):
+        return [v.strip() for v in value.split(",") if v.strip()]
+    if isinstance(value, list):
+        out: list[str] = []
+        for item in value:
+            out.extend(_as_list(item))
+        return out
+    return []
 
 
 @dataclass(frozen=True)
@@ -58,7 +88,7 @@ class Settings:
 def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
     load_env()
     with path.open("rb") as f:
-        raw = tomllib.load(f)
+        raw = _expand_env(tomllib.load(f))
 
     routine = raw.get("routine", {})
     paths = raw.get("paths", {})
@@ -75,7 +105,7 @@ def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
         artifacts_dir=ROOT / paths.get("artifacts_dir", "artifacts"),
         data_dir=ROOT / paths.get("data_dir", "data"),
         logs_dir=ROOT / paths.get("logs_dir", "logs"),
-        recipients=list(email.get("recipients", [])),
+        recipients=_as_list(email.get("recipients", [])),
         sender=email.get("sender", "trendsetter@example.com"),
         artifacts_base_url=email.get("artifacts_base_url", ""),
         research_queries=list(research.get("queries", [])),

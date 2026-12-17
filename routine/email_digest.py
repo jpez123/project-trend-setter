@@ -185,8 +185,10 @@ def send_email(settings: Settings, subject: str, text_body: str, html_body: str,
     user = os.getenv("SMTP_USER", "").strip()
     password = os.getenv("SMTP_PASSWORD", "").strip()
 
-    if not host or not settings.recipients:
-        raise RuntimeError("SMTP_HOST and email.recipients must be configured before sending")
+    if not host or not settings.recipients or not settings.sender:
+        raise RuntimeError(
+            "SMTP_HOST, EMAIL_RECIPIENTS, and EMAIL_SENDER must be set in .env before sending"
+        )
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject

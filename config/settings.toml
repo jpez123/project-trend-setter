@@ -131,8 +131,9 @@ manual_urls = []
 manual_topics = []
 
 [email]
-# Recipient address(es). Keep secrets out of this file — they live in .env.
-recipients = ["you@example.com"]
-sender = "trendsetter@example.com"
-# Base URL where generated artifacts are hosted (set in Step 6/7).
-artifacts_base_url = ""
+# Values come from .env (${VAR} or ${VAR:-default} references are expanded at load).
+# Comma-separated recipients are split into a list automatically.
+recipients = ["${EMAIL_RECIPIENTS}"]
+sender = "${EMAIL_SENDER}"
+# Base URL where generated artifacts are hosted, e.g. https://you.github.io/repo
+artifacts_base_url = "${ARTIFACTS_BASE_URL:-}"
