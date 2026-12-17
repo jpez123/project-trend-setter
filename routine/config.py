@@ -48,6 +48,9 @@ class Settings:
     research_feeds: list[str]
     research_trusted_domains: list[str]
     research_blocked_domains: list[str]
+    research_include_keywords: list[str]
+    research_exclude_keywords: list[str]
+    research_workflow_keywords: list[str]
 
 
 def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
@@ -85,4 +88,7 @@ def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
         research_feeds=list(research.get("feeds", [])),
         research_trusted_domains=list(research.get("trusted_domains", [])),
         research_blocked_domains=list(research.get("blocked_domains", [])),
+        research_include_keywords=list(research.get("include_keywords", [])),
+        research_exclude_keywords=list(research.get("exclude_keywords", [])),
+        research_workflow_keywords=list(research.get("workflow_keywords", [])),
     )

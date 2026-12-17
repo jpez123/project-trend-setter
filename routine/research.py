@@ -54,6 +54,7 @@ class Candidate:
     published_hint: str | None = None
     points: int | None = None
     tier: int = TIER_SEARCH
+    keyword_hits: int = 0
     first_seen_at: str | None = None
 
 
@@ -130,7 +131,39 @@ def _is_listicle(title: str) -> bool:
     return bool(LISTICLE_RE.search(title or ""))
 
 
-def _merge(into: dict[str, Candidate], item: Candidate, log) -> None:
+# Repo descriptions that are guides/lists rather than actual tools.
+GUIDE_RE = re.compile(
+    r"\b(awesome|curated list|collection of|guide|guidebook|cookbook|roadmap|"
+    r"tutorial|interview|cheat ?sheet|resources|learning path|how to become)\b",
+    re.I,
+)
+
+
+def _kw_pattern(kw: str) -> re.Pattern[str]:
+    """Word-boundary prefix match: short keywords need a real boundary, long
+    ones match stems ("orchestrat" -> orchestration)."""
+    escaped = re.escape(kw.lower())
+    tail = r"\b" if len(kw) <= 3 else ""
+    return re.compile(rf"\b{escaped}{tail}", re.I)
+
+
+def _keyword_hits(text: str, keywords: list[str]) -> int:
+    return sum(1 for kw in keywords if _kw_pattern(kw).search(text))
+
+
+def _passes_relevance(settings: Settings, title: str, snippet: str, log) -> bool:
+    """Include/exclude gates: must look like an AI/dev tool or workflow, not news noise."""
+    text = f"{title} {snippet}"
+    if _keyword_hits(text, settings.research_exclude_keywords):
+        log.debug("excluded by keyword: %s", title)
+        return False
+    if settings.research_include_keywords and not _keyword_hits(text, settings.research_include_keywords):
+        log.debug("no include keyword: %s", title)
+        return False
+    return True
+
+
+def _merge(into: dict[str, Candidate], item: Candidate, settings: Settings, log) -> None:
     """Dedupe by canonical URL, then by near-identical title."""
     if not _is_usable_url(item.url):
         log.debug("dropping unusable url: %s", item.url)
@@ -138,6 +171,12 @@ def _merge(into: dict[str, Candidate], item: Candidate, log) -> None:
     if _is_listicle(item.title):
         log.debug("dropping listicle: %s", item.title)
         return
+    if "manual" not in item.found_via and not _passes_relevance(settings, item.title, item.snippet, log):
+        return
+    item.keyword_hits = (
+        _keyword_hits(f"{item.title} {item.snippet}", settings.research_include_keywords)
+        + 2 * _keyword_hits(f"{item.title} {item.snippet}", settings.research_workflow_keywords)
+    )
 
     key = _canonical_url(item.url)
     existing = into.get(key)
@@ -152,6 +191,7 @@ def _merge(into: dict[str, Candidate], item: Candidate, log) -> None:
         if len(item.snippet) > len(existing.snippet):
             existing.snippet = item.snippet
         existing.tier = max(existing.tier, item.tier)
+        existing.keyword_hits = max(existing.keyword_hits, item.keyword_hits)
         if item.points is not None:
             existing.points = max(existing.points or 0, item.points)
         if not existing.published_at and item.published_at:
@@ -217,7 +257,7 @@ def from_github(settings: Settings, log, now: datetime, cutoff: datetime) -> lis
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
-    items: list[dict] = []
+    items: list[tuple[str, dict]] = []
     for topic in settings.research_github_topics:
         # GitHub search doesn't support OR on topic: qualifiers — one query per topic.
         # "created:" (not "pushed:") surfaces genuinely new projects, i.e. trends.
@@ -238,10 +278,13 @@ def from_github(settings: Settings, log, now: datetime, cutoff: datetime) -> lis
             log.warning("GitHub topic=%r failed: %s", topic, exc)
             continue
         log.info("GitHub topic=%r repos=%d", topic, len(found))
-        items.extend(found)
+        items.extend((topic, repo) for repo in found)
     log.info("GitHub total repos=%d", len(items))
-    for repo in items:
+    for topic, repo in items:
         description = str(repo.get("description") or "").strip()
+        if GUIDE_RE.search(description) or GUIDE_RE.search(str(repo.get("full_name") or "")):
+            log.debug("dropping guide/list repo: %s — %s", repo.get("full_name"), description[:80])
+            continue
         topics = ",".join(repo.get("topics") or [])
         out.append(Candidate(
             title=str(repo.get("full_name") or "").strip(),
@@ -250,7 +293,7 @@ def from_github(settings: Settings, log, now: datetime, cutoff: datetime) -> lis
             snippet=(f"{description} — {repo.get('stargazers_count', 0)}★"
                      + (f" — topics: {topics}" if topics else "")),
             found_via=["github"],
-            queries=settings.research_github_topics,
+            queries=[topic],
             published_at=repo.get("pushed_at"),
             points=int(repo.get("stargazers_count") or 0),
             tier=TIER_PRIMARY,
@@ -418,7 +461,7 @@ def collect(settings: Settings, log) -> list[Candidate]:
             continue
         log.info("source %s -> %d raw candidates", name, len(items))
         for item in items:
-            _merge(pool, item, log)
+            _merge(pool, item, settings, log)
 
     for url in settings.research_manual_urls:
         url = url.strip()
@@ -433,12 +476,16 @@ def collect(settings: Settings, log) -> list[Candidate]:
             queries=["manual_urls"],
             tier=TIER_PRIMARY,
             first_seen_at=now.isoformat(),
-        ), log)
+        ), settings, log)
 
-    # Rank: corroboration first, then source tier, then community signal.
+    # Rank: corroboration first, then source tier, then relevance gate, then signal.
+    # keyword_hits is deliberately a small boost, not the main sort key — otherwise
+    # keyword-stuffed spam repos outrank real projects.
     return sorted(
         pool.values(),
-        key=lambda c: (len(c.found_via), c.tier, c.points or 0),
+        key=lambda c: (
+            len(c.found_via), c.tier, 1 if c.keyword_hits >= 2 else 0, c.points or 0,
+        ),
         reverse=True,
     )
 

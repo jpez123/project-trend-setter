@@ -96,6 +96,28 @@ blocked_domains = [
   "emergent.sh",
 ]
 
+# --- Relevance gates ---
+# Candidate must mention at least one of these (title or snippet) or it's dropped.
+include_keywords = [
+  "ai", "llm", "agent", "agents", "mcp", "copilot", "claude", "gpt", "gemini",
+  "openai", "anthropic", "deepseek", "ollama", "codex", "cursor", "prompt",
+  "rag", "embedding", "vector", "inference", "fine-tune", "model",
+]
+
+# Pure business/policy noise — interesting news, but not a tool or workflow.
+exclude_keywords = [
+  "funding", "raises", "raised", "valuation", "series a", "series b", "ipo",
+  "lawsuit", "sues", "senate", "regulation", "antitrust", "stock",
+  "jailbreak", "nsfw", "crypto", "trading", "casino",
+]
+
+# Workflow/tooling vocabulary — these get boosted, because that's the beat.
+workflow_keywords = [
+  "workflow", "pipeline", "orchestrat", "factory", "spec", "cli", "ide",
+  "coding", "code review", "review", "test", "testing", "deploy", "ci",
+  "sandbox", "context", "memory", "devops", "scaffold", "terminal",
+]
+
 # Manual overrides: injected straight into the candidate pool each week.
 manual_urls = []
 manual_topics = []
