@@ -210,7 +210,7 @@ def from_hackernews(settings: Settings, log, now: datetime, cutoff: datetime) ->
     """Hacker News via Algolia API — real timestamps, community-vetted links."""
     out: list[Candidate] = []
     cutoff_ts = int(cutoff.timestamp())
-    for query in settings.research_queries:
+    for query in _queries(settings):
         params = {
             "query": query,
             "tags": "story",
@@ -400,7 +400,7 @@ def _ddgs_search(query: str, settings: Settings, log) -> list[dict]:
 def from_search(settings: Settings, log, now: datetime, cutoff: datetime) -> list[Candidate]:
     """ddgs supplement — only kept if the domain is trusted and not blocked."""
     out: list[Candidate] = []
-    for query in settings.research_queries:
+    for query in _queries(settings):
         hits = _ddgs_search(query, settings, log)
         kept = 0
         for hit in hits:
@@ -440,6 +440,11 @@ def from_search(settings: Settings, log, now: datetime, cutoff: datetime) -> lis
 # --------------------------------------------------------------------------- #
 # assembly
 # --------------------------------------------------------------------------- #
+
+
+def _queries(settings: Settings) -> list[str]:
+    """Configured queries plus any manual topics (which act like extra queries)."""
+    return list(settings.research_queries) + list(settings.research_manual_topics)
 
 
 def collect(settings: Settings, log) -> list[Candidate]:
@@ -493,7 +498,7 @@ def collect(settings: Settings, log) -> list[Candidate]:
 def run(settings: Settings, log) -> Path | None:
     log.info(
         "Research starting — queries=%d feeds=%d github_topics=%d lookback=%dd",
-        len(settings.research_queries), len(settings.research_feeds),
+        len(_queries(settings)), len(settings.research_feeds),
         len(settings.research_github_topics), settings.lookback_days,
     )
     candidates = collect(settings, log)
@@ -505,7 +510,7 @@ def run(settings: Settings, log) -> Path | None:
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "lookback_days": settings.lookback_days,
-        "queries": list(settings.research_queries) + list(settings.research_manual_topics),
+        "queries": _queries(settings),
         "sources": ["hackernews", "github", "feeds", "ddgs", "manual"],
         "count": len(candidates),
         "candidates": [asdict(c) for c in candidates],
