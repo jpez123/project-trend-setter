@@ -28,6 +28,11 @@ BANNED_PHRASES = [
     r"the bottom line", r"let'?s dive", r"at the end of the day",
     r"this changes everything", r"the future of .{0,30} is here", r"\belevate\b",
     r"navigate the", r"in conclusion", r"\bultimately,",
+    # LinkedIn-zinger constructions that make prose feel AI-written:
+    r"\bis (just|nothing but) (a|an) \w+", r"\bis not (just )?(a|an) \w+",
+    r"\bit'?s an? \w+ with an? \w+", r"\bthe quiet part\b", r"\bplot twist\b",
+    r"\bthe real \w+ is\b", r"\bhere'?s the (kicker|catch|twist)\b",
+    r"\blet me explain\b", r"\bthe answer is\b",
 ]
 BANNED_RE = re.compile("|".join(BANNED_PHRASES), re.I)
 MAX_EM_DASHES = 4
@@ -154,6 +159,16 @@ HOW TO WRITE IT:
   must advance the same argument; if you can swap in an unrelated story and the
   piece still works, the section is off-topic.
 - Short paragraphs: 1-3 sentences, occasionally a one-line paragraph for punch.
+- Write like a reporter with the facts and a grudge, NOT a motivational speaker.
+  Explain concrete things (what shipped, who did it, what it cost, how it works).
+  Most paragraphs should inform; only some get to be funny.
+- Joke budget: at most 2-3 asides in the whole piece. Do not end every paragraph
+  with a punchline. If every other sentence is a zinger, delete half of them.
+- Vary sentence length. Never let three sentences in a row be under 12 words;
+  each section needs at least one longer explanatory sentence.
+- Banned zinger shapes: "X is just a Y with Z", "X is not Y, it's Z", "the real
+  X is Y", "the quiet part", "plot twist", "the answer is", "here's the kicker",
+  "let me explain". Do not coin aphorisms.
 - Subheadings: short and playful, not textbook labels.
 - Banned prose (these scream AI and are hard-fail): "in today's", "game-changer",
   "delve", "landscape", "leverage", "robust", "seamless", "unlock", "supercharge",

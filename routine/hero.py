@@ -20,16 +20,23 @@ import xml.etree.ElementTree as ET
 from routine.config import Settings
 from routine.hermes_client import HermesError, ask
 
-MAX_SVG_BYTES = 60_000
-MAX_ELEMENTS = 300
+MAX_SVG_BYTES = 80_000
+MAX_ELEMENTS = 400
 
-# Only these tags are allowed inside a hero SVG.
+# Drawing tags we keep. Everything else gets pruned by the sanitizer, with
+# text-like tags dropped so the model can't ship garbled lettering.
 ALLOWED_TAGS = {
     "svg", "defs", "lineargradient", "radialgradient", "stop", "g", "rect",
     "circle", "ellipse", "line", "polyline", "polygon", "path", "title",
-    "tspan", "clippath", "mask", "desc",
+    "desc", "clippath", "mask", "pattern", "symbol", "marker", "use",
+    "lineargradient", "radialgradient",
 }
-FORBIDDEN_TAGS = {"script", "foreignObject", "image", "iframe", "a", "style"}
+DRAWING_TAGS = {"rect", "circle", "ellipse", "line", "polyline", "polygon", "path"}
+FORBIDDEN_TAGS = {
+    "script", "foreignobject", "image", "iframe", "a", "style", "text",
+    "tspan", "textpath", "animate", "set", "filter", "switch", "audio",
+    "video", "canvas", "form", "input", "button",
+}
 
 PALETTES = [
     ("#14141b", "#2b6cb0", "#7c3aed", "#f6ad55"),
@@ -61,17 +68,21 @@ Practical bit: {practical[:400]}
 
 Design brief:
 - viewBox="0 0 1200 630" width="1200" height="630" xmlns="http://www.w3.org/2000/svg".
-- Depict the article's CONCRETE subject with 2-5 recognizable objects so a reader
-  sees what it's about at a glance. Turn the core metaphor into physical things
-  (a meter/gauge for budgets, a leaking pipe or envelope for data leaks, a gate
-  with a checklist for code review, a conveyor belt for pipelines).
-- Flat geometric style: solid fills + at most two gradients. Simple shapes only
-  (rect, circle, ellipse, line, polygon, polyline, path with few commands).
-  Dark background, 3-4 accent colors, good contrast. Objects spread across the
-  full 1200x630 canvas with clear silhouettes; avoid tiny unreadable clutter.
-- NO text or lettering at all. NO scripts, NO external URLs, NO <image>, NO
-  <foreignObject>, NO filters, NO embedded CSS.
-- Keep the file under 40KB and roughly 20-90 elements.
+- Depict this specific article's story like a magazine illustration — a real
+  scene with 3-6 recognizable objects, not abstract blobs. Turn the headline into
+  pictures: if it says "AI found 146 Firefox bugs", draw a fox, bugs/beetles with
+  a magnifying glass, a triage board with sticky notes, a counter. If it names a
+  product, tool, animal, or job title, draw that thing recognizably.
+- Use literal nouns from the headline and intro first, then one visual metaphor
+  for the argument (a conveyor belt jammed with bugs, a meter, a leaking pipe).
+- Style: flat editorial vector, bold silhouettes, solid fills plus at most two
+  gradients, 4-5 accent colors on a dark background, generous contrast, clear
+  foreground/background layering. Keep shapes readable at 720px wide. Avoid
+  crowded tiny detail; a few big confident shapes beat fifty small ones.
+- NO text or lettering (no <text>). NO scripts, NO external URLs, NO <image>,
+  NO <foreignObject>, NO <filter>, NO <style>. Use only: svg, defs, g, rect,
+  circle, ellipse, line, polyline, polygon, path, use, gradients.
+- Keep the file under 50KB and roughly 20-120 elements.
 
 Return ONLY the raw SVG markup, starting with <svg and ending with </svg>.
 No markdown fences, no commentary."""
@@ -88,45 +99,82 @@ def _strip_fences(text: str) -> str:
     return cleaned[start:end + len("</svg>")]
 
 
-def validate_svg(svg: str) -> str:
-    """Enforce well-formed, script-free, self-contained SVG."""
-    if len(svg.encode()) > MAX_SVG_BYTES:
-        raise ValueError(f"svg too big ({len(svg.encode())} bytes)")
+def sanitize_svg(svg: str) -> str:
+    """Prune unsafe/disallowed bits instead of rejecting a good illustration.
 
+    Drops forbidden tags (script, text, image, filter, style, ...), unknown
+    tags, event handlers, external hrefs and CSS, then checks the result still
+    looks like a real drawing. Raises ValueError only if nothing usable is left.
+    """
+    if len(svg.encode()) > MAX_SVG_BYTES * 2:
+        raise ValueError(f"svg far too big ({len(svg.encode())} bytes)")
+
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
     root = ET.fromstring(svg)  # raises on malformed XML
     if _local(root.tag) != "svg":
         raise ValueError("root element is not <svg>")
-    if root.attrib.get("viewBox") != "0 0 1200 630":
-        raise ValueError("viewBox must be '0 0 1200 630'")
 
-    count = 0
-    for el in root.iter():
-        count += 1
-        name = _local(el.tag)
-        if name in FORBIDDEN_TAGS:
-            raise ValueError(f"forbidden tag <{name}>")
-        if name not in ALLOWED_TAGS:
-            raise ValueError(f"unexpected tag <{name}>")
-        for attr, value in el.attrib.items():
+    def _unsafe_value(value: str) -> bool:
+        v = value.lower()
+        return any(bad in v for bad in ("javascript:", "data:", "url(http", "http://", "https://"))
+
+    def _clean(el: ET.Element) -> None:
+        for child in list(el):
+            name = _local(child.tag)
+            if name in FORBIDDEN_TAGS or name not in ALLOWED_TAGS:
+                el.remove(child)
+                continue
+            _clean(child)
+
+    def _strip_attrs(el: ET.Element) -> None:
+        for attr in list(el.attrib):
             a = _local(attr)
-            if a.startswith("on"):
-                raise ValueError(f"event handler attribute {a}")
-            if isinstance(value, str) and ("javascript:" in value.lower()
-                                           or "url(http" in value.lower()
-                                           or "data:" in value.lower()):
-                raise ValueError(f"unsafe attribute value in {a}")
-            if a == "href" and not value.startswith("#"):
-                raise ValueError("external href not allowed")
-        if count > MAX_ELEMENTS:
-            raise ValueError(f"too many elements ({count})")
-    return svg
+            value = el.attrib[attr]
+            if a.startswith("on") or a == "style":
+                del el.attrib[attr]
+            elif a == "href" and not str(value).startswith("#"):
+                del el.attrib[attr]
+            elif isinstance(value, str) and _unsafe_value(value):
+                del el.attrib[attr]
+
+    _clean(root)
+    for el in root.iter():
+        _strip_attrs(el)
+
+    if not root.attrib.get("viewBox"):
+        root.attrib["viewBox"] = "0 0 1200 630"
+    root.attrib.pop("width", None)
+    root.attrib.pop("height", None)
+    if not root.attrib.get("preserveAspectRatio"):
+        root.attrib["preserveAspectRatio"] = "xMidYMid slice"
+
+    drawing = [el for el in root.iter() if _local(el.tag) in DRAWING_TAGS]
+    if len(drawing) < 5:
+        raise ValueError(f"svg has only {len(drawing)} drawing elements — not a real illustration")
+    total = sum(1 for _ in root.iter())
+    if total > MAX_ELEMENTS:
+        raise ValueError(f"too many elements ({total})")
+
+    out = ET.tostring(root, encoding="unicode")
+    if len(out.encode()) > MAX_SVG_BYTES:
+        raise ValueError(f"svg too big ({len(out.encode())} bytes)")
+    return out
 
 
-def generate_illustration(report: dict, settings: Settings, log) -> str:
-    """Ask the LLM for a topical SVG; validate strictly. Raises on failure."""
-    reply = ask(build_prompt(report), settings, log, timeout=300)
+def validate_svg(svg: str) -> str:
+    """Backwards-compatible name: sanitize and return."""
+    return sanitize_svg(svg)
+
+
+def generate_illustration(report: dict, settings: Settings, log,
+                          feedback: str | None = None) -> str:
+    """Ask the LLM for a topical SVG; sanitize strictly. Raises on failure."""
+    prompt = build_prompt(report)
+    if feedback:
+        prompt += f"\n\nYour previous SVG was rejected: {feedback}. Fix that and try again."
+    reply = ask(prompt, settings, log, timeout=300)
     svg = _strip_fences(reply)
-    return validate_svg(svg)
+    return sanitize_svg(svg)
 
 
 def make_abstract_svg(headline: str) -> str:
@@ -182,9 +230,15 @@ def build_hero(report: dict, settings: Settings, log, force: bool = False) -> tu
     headline = report.get("headline") or report.get("trend_name") or ""
     if settings.hero_mode == "abstract":
         return make_abstract_svg(headline), "abstract"
-    try:
-        svg = generate_illustration(report, settings, log)
-        return svg, "illustration"
-    except (HermesError, ValueError, ET.ParseError) as exc:
-        log.warning("hero illustration failed (%s) — falling back to abstract art", exc)
-        return make_abstract_svg(headline), "abstract"
+    feedback: str | None = None
+    for attempt in (1, 2):
+        try:
+            svg = generate_illustration(report, settings, log, feedback=feedback)
+            log.info("hero illustration %r: attempt %d ok (%d bytes)", headline[:40], attempt, len(svg))
+            return svg, "illustration"
+        except (HermesError, ValueError, ET.ParseError) as exc:
+            log.warning("hero illustration attempt %d for %r failed: %s",
+                        attempt, headline[:40], exc)
+            feedback = str(exc)
+    log.warning("hero illustration failed twice for %r — falling back to abstract art", headline[:40])
+    return make_abstract_svg(headline), "abstract"
