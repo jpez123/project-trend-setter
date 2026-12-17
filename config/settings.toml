@@ -1,0 +1,28 @@
+# Trend Setter — the knobs. Tweak freely, no code changes needed.
+
+[routine]
+# Which LLM provider/model Hermes should use for this run.
+provider = "deepseek"
+model = "deepseek-v4-flash"
+
+# How many trends the picker may return per week (1-3).
+min_trends = 1
+max_trends = 3
+
+# Target reading time per report, in minutes.
+target_read_minutes = 3
+
+# How many days back the research pass looks for candidates.
+lookback_days = 7
+
+[paths]
+artifacts_dir = "artifacts"
+data_dir = "data"
+logs_dir = "logs"
+
+[email]
+# Recipient address(es). Keep secrets out of this file — they live in .env.
+recipients = ["you@example.com"]
+sender = "trendsetter@example.com"
+# Base URL where generated artifacts are hosted (set in Step 6/7).
+artifacts_base_url = ""
