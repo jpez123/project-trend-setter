@@ -1,0 +1,81 @@
+name: Weekly Trend Setter
+
+on:
+  schedule:
+    # Sunday 18:00 UTC (Monday early morning UTC+10). Edit to taste; Actions cron is UTC.
+    - cron: "0 18 * * 0"
+  workflow_dispatch: {}   # manual "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write          # needed to push the gh-pages branch
+
+concurrency:
+  group: weekly-trend-setter
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
+      EMAIL_RECIPIENTS: ${{ secrets.EMAIL_RECIPIENTS }}
+      ARTIFACTS_BASE_URL: https://jpez123.github.io/project-trend-setter
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install hermes-agent==0.19.0 "ddgs>=9.16.1" "requests>=2.33.0" "jinja2>=3.1.6"
+
+      - name: Restore trend state (covered themes + sent emails)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/covered.json
+            data/email-state.json
+          key: trend-state-${{ github.run_id }}
+          restore-keys: trend-state-
+
+      - name: Configure git auth for gh-pages push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.email "trendsetter@users.noreply.github.com"
+          git config --global user.name "Trend Setter"
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      - name: Run weekly pipeline
+        run: python -m routine.run
+
+      - name: Save trend state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/covered.json
+            data/email-state.json
+          key: trend-state-${{ github.run_id }}
+
+      - name: Upload logs + run summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-run-${{ github.run_id }}
+          path: |
+            logs/
+            data/runs/
+          retention-days: 30
