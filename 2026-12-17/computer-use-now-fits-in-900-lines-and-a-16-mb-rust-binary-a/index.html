@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computer Use Now Fits In 900 Lines And A 16 MB Rust Binary, And Per-Seat Pricing Has No Comeback — Trend Setter</title>
+  <meta name="description" content="NanoSkydive, localdive, and DeskDive all skipped the trained agent and the hosted vendor, because Gemini Live Duplex 1 already handles the seeing and the talking.">
+  <style>:root {
+  --bg: #ffffff;
+  --fg: #16161a;
+  --muted: #6b6b76;
+  --rule: #e6e6ec;
+  --accent: #d92b2b;
+  --code-bg: #f4f4f7;
+  --link: #1a4fd6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131316;
+    --fg: #ececf1;
+    --muted: #9a9aa8;
+    --rule: #2a2a33;
+    --accent: #ff5a5a;
+    --code-bg: #1d1d24;
+    --link: #8fb0ff;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+.report {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 22px 64px;
+}
+
+.kicker {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.dek {
+  margin: 0 0 16px;
+  font-size: 1.18rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 28px 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+}
+
+.body { margin-top: 28px; }
+
+h2 {
+  margin: 38px 0 10px;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0 0 18px; }
+
+a { color: var(--link); }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.practical {
+  margin: 40px 0;
+  padding: 22px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--code-bg);
+}
+
+.practical h2 { margin-top: 0; }
+
+.practical ol { margin: 0 0 18px; padding-left: 22px; }
+.practical li { margin-bottom: 8px; }
+
+.resource { font-size: 0.92rem; word-break: break-word; }
+
+.takeaway {
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 2px solid var(--accent);
+  font-size: 1.04rem;
+}
+
+footer {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+footer h3 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg);
+}
+
+.sources { margin: 0 0 18px; padding-left: 18px; }
+.sources li { margin-bottom: 6px; word-break: break-word; }
+
+.footnote { font-size: 0.78rem; }
+
+/* index page */
+.index-list { list-style: none; margin: 32px 0 0; padding: 0; }
+.index-list li {
+  border-top: 1px solid var(--rule);
+  padding: 22px 0;
+}
+.index-list a { text-decoration: none; color: inherit; display: block; }
+.index-list a:hover h2 { color: var(--accent); }
+.index-list h2 { margin: 0 0 8px; font-size: 1.45rem; }
+.index-list p { margin: 0 0 8px; color: var(--muted); }
+
+@media (max-width: 520px) {
+  body { font-size: 17.5px; }
+  .report { padding: 32px 18px 48px; }
+  .practical { padding: 18px 16px; }
+}
+</style>
+</head>
+<body>
+  <article class="report">
+    <header>
+      <p class="kicker">Trend Setter · week of 2026-12-17</p>
+      <h1>Computer Use Now Fits In 900 Lines And A 16 MB Rust Binary, And Per-Seat Pricing Has No Comeback</h1>
+      <p class="dek">NanoSkydive, localdive, and DeskDive all skipped the trained agent and the hosted vendor, because Gemini Live Duplex 1 already handles the seeing and the talking.</p>
+      <p class="meta">4 min read · confidence 0.72</p>
+    </header>
+
+    <img class="hero" src="hero.svg" alt="Editorial illustration for: Computer Use Now Fits In 900 Lines And A 16 MB Rust Binary, And Per-Seat Pricing Has No Comeback">
+
+    <div class="body">
+      <p>Nine hundred lines of code, two off-the-shelf vision models, and one loop. No app, no training run, no fine-tuned checkpoint, no per-seat invoice. That is NanoSkydive, and it drives your desktop, a web page, or a robot arm while the hosted computer-use vendors are still workshopping their pricing page.</p>
+
+      
+      <h2>The Loop Is The Whole Product</h2>
+      <p>Strip the buzzwords and a computer-use agent is a capture-action loop: grab a screenshot, ask a vision model what matters, act on the answer, repeat. NanoSkydive is that loop in roughly 900 lines, with no app and no training, and the whole thing is readable in one sitting. It steers a desktop, a web page, or a robot arm off two off-the-shelf vision models.</p>
+<p>No proprietary checkpoint, no fine-tuning run, no mysterious weights. There is a loop, a screenshot, and a model that was already on the shelf before you opened the repo.</p>
+      
+      <h2>The Model Layer Ate The Moat</h2>
+      <p>The reason a 900-line loop works now is that perception and turn-taking moved into the model layer. Google launched Gemini Live 1 and Gemini Live Duplex 1 on Wednesday, and the Duplex variant can listen, watch, and talk at the same time. That overlap is what a trained desktop agent used to fake with a pile of bespoke components.</p>
+<p>The moat drained into the API.</p>
+<p>Put a duplex model behind the screen and the remaining job is a capture-action loop plus a standardized tool surface: a plain list of actions the loop can call identically on every machine. It is less glamorous than a trained agent and vastly easier to ship.</p>
+      
+      <h2>Local, Tiny, And Swappable</h2>
+      <p>localdive keeps the same loop entirely on-machine, with a decision model picking each action and a component called Deixis doing the pointing and clicking, billed as the fully local alternative to OpenAI&#x27;s Skydive. Audio computer use on Mac, Windows, and Linux, free and open source, no round trip to somebody&#x27;s inference cluster.</p>
+<p>DeskDive goes smaller still: a 16 MB Rust binary across Linux, Windows, and macOS, under 6 ms capture, with DeepSeek, Gemini Live, Ollama, or any model wired in and stdio MCP alongside. It sits at 1,334 GitHub stars; NanoSkydive has 120. Engineers will download a 16 MB binary faster than they will read 900 lines, and honestly, fair.</p>
+      
+      <h2>The Tool Surface Is The Part You Own</h2>
+      <p>The interesting shift is that the model is now a configuration choice while the tool surface and the loop stay yours. DeskDive&#x27;s model list reads like a dropdown menu, which means swapping DeepSeek for Gemini Live or a local Ollama build is a config edit rather than a re-platforming project. localdive makes the same bet with the loop closed off from the network entirely. None of them are shipping a hosted feature; they are shipping a CLI and a library you point at whatever model you trust this month.</p>
+<p>That also means the risk sits on your desk. An agent with your real mouse and keyboard can click the wrong button in a legacy admin panel just as fast as the right one.</p>
+      
+
+      <section class="practical">
+        <h2>Run The Loop Before Lunch</h2>
+        <p>Start from NanoSkydive as a readable reference implementation and swap its two model calls for Gemini Live Duplex 1 or a local model behind Ollama. Because the thing is a loop rather than a product, the swap is a code change and not a procurement meeting. Then put every action behind one gate that appends to an audit log, since this agent holds your real mouse and keyboard.</p>
+        
+        <ol>
+          
+          <li>Clone TianyuCodings/NanoSkydive and read the loop end to end; it is short enough to finish in one sitting.</li>
+          
+          <li>Replace its two model calls with Gemini Live Duplex 1, or point them at Ollama for a fully local run.</li>
+          
+          <li>Wrap every action in a single function that appends to agent-audit.jsonl before dispatching it.</li>
+          
+          <li>Point it at an internal admin page you hate, watch the first ten actions, and keep the log.</li>
+          
+        </ol>
+        
+        
+        <pre><code># sketch: one gate for every action, so you get a log for free
+def act(action, params):
+    with open(&#34;agent-audit.jsonl&#34;, &#34;a&#34;) as f:
+        f.write(json.dumps({&#34;ts&#34;: time.time(), &#34;action&#34;: action, **params}) + &#34;\n&#34;)
+    return dispatch(action, params)</code></pre>
+        
+        
+        <p class="resource">Try this: <a href="https://github.com/TianyuCodings/NanoSkydive" rel="noopener">https://github.com/TianyuCodings/NanoSkydive</a></p>
+        
+      </section>
+
+      
+      <p class="takeaway"><strong>Takeaway:</strong> Computer use is now a portable loop you swap models into, so the audit log is the one piece of your setup that should never be optional.</p>
+      
+    </div>
+
+    <footer>
+      
+      <h3>Sources</h3>
+      <ul class="sources">
+        
+        <li><a href="https://github.com/TianyuCodings/NanoSkydive" rel="noopener">TianyuCodings/NanoSkydive</a> · github.com</li>
+        
+        <li><a href="https://github.com/EschatiaLabs/localdive" rel="noopener">EschatiaLabs/localdive</a> · github.com</li>
+        
+        <li><a href="https://github.com/lymvista/DeskDive" rel="noopener">lymvista/DeskDive</a> · github.com</li>
+        
+        <li><a href="https://thenewstack.io/gemini-live-duplex-voice/" rel="noopener">Google’s Gemini Live Duplex 1 can listen, watch, and talk at the same time</a> · thenewstack.io</li>
+        
+      </ul>
+      
+      <p class="footnote">Generated 2026-12-17 · 766 words · Trend Setter</p>
+    </footer>
+  </article>
+</body>
+</html>
