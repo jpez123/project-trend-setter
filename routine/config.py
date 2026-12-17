@@ -41,6 +41,13 @@ class Settings:
     research_backends: list[str]
     research_manual_urls: list[str]
     research_manual_topics: list[str]
+    research_hn_min_points: int
+    research_hn_hits_per_query: int
+    research_github_topics: list[str]
+    research_github_min_stars: int
+    research_feeds: list[str]
+    research_trusted_domains: list[str]
+    research_blocked_domains: list[str]
 
 
 def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
@@ -71,4 +78,11 @@ def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
         research_backends=list(research.get("backends", ["yahoo", "brave", "bing"])),
         research_manual_urls=list(research.get("manual_urls", [])),
         research_manual_topics=list(research.get("manual_topics", [])),
+        research_hn_min_points=int(research.get("hn_min_points", 20)),
+        research_hn_hits_per_query=int(research.get("hn_hits_per_query", 15)),
+        research_github_topics=list(research.get("github_topics", [])),
+        research_github_min_stars=int(research.get("github_min_stars", 50)),
+        research_feeds=list(research.get("feeds", [])),
+        research_trusted_domains=list(research.get("trusted_domains", [])),
+        research_blocked_domains=list(research.get("blocked_domains", [])),
     )

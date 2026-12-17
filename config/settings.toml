@@ -21,19 +21,80 @@ data_dir = "data"
 logs_dir = "logs"
 
 [research]
-# Broad queries the research pass runs each week. The picker narrows these down later.
+# Broad queries used for Hacker News + web search. Keep them announcement-shaped,
+# not ranking-shaped — "release", "announce", "open source" beat "best/top".
 queries = [
-  "new AI coding tool release this week",
-  "AI developer workflow open source release",
-  "AI agent framework update for developers",
-  "new AI CLI coding assistant announcement",
+  "AI coding agent release",
+  "open source AI framework launch",
+  "AI developer tool announced",
+  "LLM workflow open source",
 ]
+
+# --- Structured, high-signal sources (run every week) ---
+
+# Hacker News via Algolia API — real dates, community-vetted links.
+hn_min_points = 10
+hn_hits_per_query = 20
+
+# GitHub search API — repos CREATED this window in these topics, sorted by stars.
+# "created" (not "pushed") keeps it to genuine new projects, not giant repos.
+github_topics = ["ai-agents", "llm", "mcp", "ai-coding", "developer-tools"]
+github_min_stars = 10
+
+# Curated RSS/Atom feeds from primary sources and reputable dev press.
+feeds = [
+  "https://simonwillison.net/atom/everything/",
+  "https://news.ycombinator.com/rss",
+  "https://github.blog/feed/",
+  "https://blog.google/technology/ai/rss/",
+  "https://openai.com/news/rss.xml",
+  "https://www.infoq.com/feed/",
+  "https://thenewstack.io/feed/",
+  "https://arstechnica.com/ai/feed/",
+]
+
+# --- Web search (ddgs) — supplement only, domain-gated ---
 
 # How many search hits to keep per query before dedupe.
 results_per_query = 8
 
-# ddgs engines to try, in order. Hermes' own web tool uses the same provider.
+# ddgs engines to try, in order.
 backends = ["yahoo", "brave", "bing"]
+
+# Only keep ddgs hits whose domain matches one of these (or a subdomain).
+trusted_domains = [
+  "github.com",
+  "github.blog",
+  "news.ycombinator.com",
+  "simonwillison.net",
+  "openai.com",
+  "anthropic.com",
+  "blog.google",
+  "deepmind.google",
+  "huggingface.co",
+  "arxiv.org",
+  "infoq.com",
+  "thenewstack.io",
+  "arstechnica.com",
+  "techcrunch.com",
+  "latent.space",
+  "docs.anthropic.com",
+  "platform.openai.com",
+]
+
+# SEO listicle farms — dropped even if a search hit slips through.
+blocked_domains = [
+  "gittrend.io",
+  "trendshift.io",
+  "findarepo.com",
+  "topopensource.ai",
+  "cataito.com",
+  "toolify.ai",
+  "theresanaiforthat.com",
+  "futuretools.io",
+  "aibase.com",
+  "emergent.sh",
+]
 
 # Manual overrides: injected straight into the candidate pool each week.
 manual_urls = []
