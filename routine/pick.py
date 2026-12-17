@@ -151,8 +151,12 @@ def validate(payload: dict, candidates: list[dict], settings: Settings,
             continue
         name = str(raw.get("name") or "").strip()
         thesis = str(raw.get("thesis") or "").strip()
+        practical = str(raw.get("practical_angle") or "").strip()
         if not name or not thesis:
             log.warning("dropping trend with missing name/thesis: %r", raw.get("name"))
+            continue
+        if len(practical) < 20:
+            log.warning("dropping trend %r: no practical angle / hands-on suggestion", name)
             continue
 
         ids_raw = raw.get("candidate_ids") or []
@@ -191,7 +195,7 @@ def validate(payload: dict, candidates: list[dict], settings: Settings,
             "name": name,
             "thesis": thesis,
             "why_it_matters": str(raw.get("why_it_matters") or "").strip(),
-            "practical_angle": str(raw.get("practical_angle") or "").strip(),
+            "practical_angle": practical,
             "confidence": round(confidence, 2),
             "candidate_ids": ids,
             "sources": [
