@@ -92,11 +92,15 @@ BIG TRENDS — cross-cutting themes in AI tools or workflows, not individual
 articles or single repos.
 
 What counts as a trend:
-- A cross-cutting shift in AI tools or workflows, visible across multiple items
-  in this week's pool — a new *class* of tooling, a change in how work gets
-  done, or an emerging standard/practice. Name it yourself from the evidence.
-- Supported by at least {MIN_SUPPORTING_SOURCES} candidates from DIFFERENT domains.
-  A single tool or launch is NOT a trend.
+- ONE narrow, arguable claim about a shift in AI tools or workflows — specific
+  enough that someone could disagree with it. Name it yourself from the evidence.
+  Shape test (non-AI illustration): bad is "Tooling keeps getting better";
+  good is "Pre-commit hooks are moving into CI because local checks can't be
+  trusted." Broad umbrella themes swallow unrelated stories — don't write those.
+- Supported by 2-4 candidates that all point at the SAME mechanism. They must come
+  from DIFFERENT domains (not the same blog twice).
+- A single tool or launch is NOT a trend. Neither is a grab-bag of five unrelated
+  stories that merely share a buzzword.
 - Practical for a fullstack engineer — something they can learn or try this week.
 - Distinct from the themes already covered recently (skip those):
 {covered_block}
@@ -104,7 +108,9 @@ What counts as a trend:
 Rules:
 - 1 to {settings.max_trends} trends. One solid theme beats three padded ones.
 - Do NOT invent URLs or sources; only reference candidate ids from the pool.
-- Pick the ids that genuinely support each theme (2-6-ish per theme).
+- Pick 2-4 candidate ids per theme, ONLY the ones that directly demonstrate the
+  claim. If a candidate is merely "same category, different story", leave it out.
+  Do not pad a theme to cover more of the pool.
 - If the week is thin, return fewer trends.
 
 Return ONLY valid JSON, no markdown fences, no commentary, in this exact shape:
@@ -171,6 +177,9 @@ def validate(payload: dict, candidates: list[dict], settings: Settings,
         if not ids:
             log.warning("dropping trend %r: no valid candidate ids", name)
             continue
+        if len(ids) > 4:
+            log.info("trend %r: clipping %d candidate ids to 4", name, len(ids))
+            ids = ids[:4]
 
         sources = [candidates[i] for i in ids]
         distinct_hosts = {_host(s.get("url", "")) for s in sources} - {""}

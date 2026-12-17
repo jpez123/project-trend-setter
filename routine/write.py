@@ -148,6 +148,11 @@ HOW TO WRITE IT:
 - Talk to the reader ("you", "we"). Take a position. Include at least one dry
   joke or snarky aside that a human would actually write, and one concrete
   specific detail (a product name, number, or version from the sources).
+- COHERENCE: this is ONE story about ONE claim, not a roundup. Pick the 1-2
+  sources that best prove the thesis and drill into them. A source that is
+  merely "also in the same category" is NOT evidence — ignore it. Every section
+  must advance the same argument; if you can swap in an unrelated story and the
+  piece still works, the section is off-topic.
 - Short paragraphs: 1-3 sentences, occasionally a one-line paragraph for punch.
 - Subheadings: short and playful, not textbook labels.
 - Banned prose (these scream AI and are hard-fail): "in today's", "game-changer",
@@ -166,7 +171,7 @@ Why it matters: {trend.get('why_it_matters', '')}
 Practical angle: {trend.get('practical_angle', '')}
 
 Supporting sources (ground your claims in these — do not invent facts, numbers,
-or URLs beyond them):
+or URLs beyond them. Use only the ones that directly support the thesis):
 {sources_block or '(no extra sources provided)'}
 
 Requirements:
