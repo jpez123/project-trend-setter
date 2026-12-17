@@ -92,9 +92,9 @@ BIG TRENDS — cross-cutting themes in AI tools or workflows, not individual
 articles or single repos.
 
 What counts as a trend:
-- A shift in how engineers build or work, e.g. "software factories" (spec-driven
-  development with parallel, sandboxed coding agents and orchestration pipelines),
-  "MCP as the universal tool bus", "agentic code review in CI".
+- A cross-cutting shift in AI tools or workflows, visible across multiple items
+  in this week's pool — a new *class* of tooling, a change in how work gets
+  done, or an emerging standard/practice. Name it yourself from the evidence.
 - Supported by at least {MIN_SUPPORTING_SOURCES} candidates from DIFFERENT domains.
   A single tool or launch is NOT a trend.
 - Practical for a fullstack engineer — something they can learn or try this week.
