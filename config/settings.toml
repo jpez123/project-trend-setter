@@ -12,6 +12,10 @@ max_trends = 3
 # Target reading time per report, in minutes.
 target_read_minutes = 3
 
+# Hermes toolsets for our one-shot calls. `todo` = planning only; the model
+# can't touch shell/files/web — our Python owns all side effects.
+toolsets = "todo"
+
 # How many days back the research pass looks for candidates.
 lookback_days = 7
 

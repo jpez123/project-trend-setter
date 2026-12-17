@@ -51,6 +51,7 @@ class Settings:
     research_include_keywords: list[str]
     research_exclude_keywords: list[str]
     research_workflow_keywords: list[str]
+    hermes_toolsets: str
 
 
 def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
@@ -91,4 +92,5 @@ def load_settings(path: Path = ROOT / "config" / "settings.toml") -> Settings:
         research_include_keywords=list(research.get("include_keywords", [])),
         research_exclude_keywords=list(research.get("exclude_keywords", [])),
         research_workflow_keywords=list(research.get("workflow_keywords", [])),
+        hermes_toolsets=str(routine.get("toolsets", "todo")),
     )
